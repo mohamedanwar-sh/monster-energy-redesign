@@ -117,7 +117,7 @@ const HeroSection = () => {
             playsInline
             preload="metadata"
             poster="/videos/posters/zaza-poster.webp"
-            className="hero-video absolute inset-0 w-full h-full object-cover"
+            className="hero-video absolute top-0 h-full object-cover"
             aria-label="Monster Energy hero video"
           >
             {shouldLoadVideo && (

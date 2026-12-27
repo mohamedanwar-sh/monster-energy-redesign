@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { flavorlists } from "../constants";
@@ -10,6 +10,17 @@ const ChooseEnergySection = () => {
   const canRefs = useRef([]);
   const detailRef = useRef(null);
   const selectedFlavor = flavorlists[selectedIndex];
+
+  // The navbar flavor links select the matching can
+  useEffect(() => {
+    const onSelect = (event) => {
+      const index = flavorlists.findIndex((flavor) => flavor.name === event.detail);
+      if (index !== -1) setSelectedIndex(index);
+    };
+
+    window.addEventListener("select-flavor", onSelect);
+    return () => window.removeEventListener("select-flavor", onSelect);
+  }, []);
 
   useGSAP(
     () => {

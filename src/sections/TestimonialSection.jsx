@@ -266,11 +266,11 @@ const TestimonialSection = () => {
         data-testid="testimonials-section"
         style={{ backgroundColor: "black" }}
       >
-        <div className="testimonial-title-stack flex flex-col items-center pointer-events-none">
-          <h1 className="text-white first-title">What's</h1>
-          <h1 className="sec-title">Everyone</h1>
-          <h1 className="text-white third-title">Talking</h1>
-        </div>
+        <h2 className="testimonial-title-stack flex flex-col items-center pointer-events-none">
+          <span className="text-white first-title">What's</span>{" "}
+          <span className="sec-title">Everyone</span>{" "}
+          <span className="text-white third-title">Talking</span>
+        </h2>
 
         <p className="testimonial-helper">
           Hover to preview. Click a creator to watch the full review.

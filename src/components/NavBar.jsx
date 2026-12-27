@@ -1,13 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-
-const GlobeIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <line x1="2" y1="12" x2="22" y2="12" />
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-  </svg>
-);
 
 const PinIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -16,9 +8,40 @@ const PinIcon = () => (
   </svg>
 );
 
+// A link when there is somewhere to go, a button when it only opens a submenu
+const NavItem = ({ href, children, ...props }) =>
+  href ? (
+    <a href={href} {...props}>{children}</a>
+  ) : (
+    <button type="button" {...props}>{children}</button>
+  );
+
 const NavBar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
+  const navRef = useRef(null);
+  const menuToggleRef = useRef(null);
+
+  // Close the mobile menu with Escape and return focus to its button
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const handleFlavorLink = (flavor) => {
+    setMenuOpen(false);
+    if (flavor) {
+      window.dispatchEvent(new CustomEvent("select-flavor", { detail: flavor }));
+    }
+  };
 
   // Scroll hide/show
   useGSAP(() => {
@@ -27,7 +50,8 @@ const NavBar = () => {
 
     const updateNavbar = () => {
       const currentScrollY = window.scrollY;
-      const navbar = document.querySelector('nav');
+      const navbar = navRef.current;
+      if (!navbar) return;
       
       if (currentScrollY > lastScrollY && currentScrollY > 80) {
         navbar.style.transform = 'translateY(-100%)';
@@ -55,17 +79,17 @@ const NavBar = () => {
 
   const navLinks = [
     { label: "ENERGY DRINKS", hasDropdown: true },
-    { label: "STORE LOCATOR", hasDropdown: false },
-    { label: "NEWS", hasDropdown: false },
-    { label: "ATHLETES", hasDropdown: false },
-    { label: "PROMOS", hasDropdown: false },
-    { label: "EVENTS", hasDropdown: false },
+    { label: "STORE LOCATOR", href: "https://www.monsterenergy.com/en-us/where-to-buy/" },
+    { label: "NEWS", href: "https://www.monsterenergy.com/en-us/news/" },
+    { label: "ATHLETES", href: "https://www.monsterenergy.com/en-us/roster/" },
+    { label: "PROMOS", href: "https://www.monsterenergy.com/en-us/promotions/" },
+    { label: "EVENTS", href: "https://www.monsterenergy.com/en-us/events/" },
   ];
 
   const energyDropdownItems = [
-    { label: "Original Monster", href: "#choose-energy" },
-    { label: "Monster Ultra", href: "#choose-energy" },
-    { label: "Monster Juice", href: "#choose-energy" },
+    { label: "Original Monster", href: "#choose-energy", flavor: "Original" },
+    { label: "Monster Ultra", href: "#choose-energy", flavor: "Zero Ultra" },
+    { label: "Monster Juice", href: "#choose-energy", flavor: "Mango Loco" },
     { label: "Java Monster", href: "https://www.monsterenergy.com/en-us/energy-drinks/" },
     { label: "Monster Hydro", href: "https://www.monsterenergy.com/en-us/energy-drinks/" },
     { label: "Reign", href: "https://www.reignbodyfuel.com/" },
@@ -75,6 +99,8 @@ const NavBar = () => {
 
   return (
     <nav
+      ref={navRef}
+      aria-label="Main"
       className="fixed top-0 left-0 right-0 z-50 bg-black border-b border-[#1e1e1e] font-['Barlow_Condensed',sans-serif] transition-transform duration-300"
       data-testid="site-nav"
     >
@@ -99,7 +125,7 @@ const NavBar = () => {
         <ul className="flex items-center h-20 list-none m-0 p-0">
           {navLinks.map((link) => (
             <li key={link.label} className="relative h-full flex items-center group">
-              <button className="
+              <NavItem href={link.href} className="
                 relative flex items-center gap-1 px-4 h-full
                 text-white text-[0.75rem] font-bold tracking-[0.08em] uppercase
                 bg-transparent border-none cursor-pointer whitespace-nowrap
@@ -109,18 +135,17 @@ const NavBar = () => {
                 after:scale-x-0 after:transition-transform after:duration-200
                 hover:after:scale-x-100
               "
-                aria-haspopup={link.hasDropdown ? "true" : undefined}
               >
                 {link.label}
                 {link.hasDropdown && (
                   <svg
-                    className="w-2 h-2 fill-none stroke-current stroke-2 transition-transform duration-200 group-hover:rotate-180"
+                    className="w-2 h-2 fill-none stroke-current stroke-2 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
                     strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"
                   >
                     <polyline points="6 9 12 15 18 9" />
                   </svg>
                 )}
-              </button>
+              </NavItem>
 
               {link.hasDropdown && (
                 <div className="
@@ -129,10 +154,11 @@ const NavBar = () => {
                   opacity-0 invisible -translate-y-1
                   transition-all duration-200
                   group-hover:opacity-100 group-hover:visible group-hover:translate-y-0
+                  group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0
                   z-100
                 ">
 	                  {energyDropdownItems.map((item) => (
-	                    <a key={item.label} href={item.href} className="
+	                    <a key={item.label} href={item.href} onClick={() => handleFlavorLink(item.flavor)} className="
 	                      block px-4 py-[0.6rem]
 	                      text-[#888888] text-[0.72rem] font-semibold tracking-[0.06em] uppercase
 	                      no-underline transition-colors duration-150
@@ -149,8 +175,7 @@ const NavBar = () => {
 
         {/* Desktop icons */}
         <div className="flex items-center gap-2">
-          <button aria-label="Language" className={iconClass}><GlobeIcon /></button>
-          <button aria-label="Location" className={iconClass}><PinIcon /></button>
+          <a href="https://www.monsterenergy.com/en-us/where-to-buy/" aria-label="Store locator" className={iconClass}><PinIcon /></a>
         </div>
       </div>
 
@@ -161,6 +186,7 @@ const NavBar = () => {
 
         {/* Hamburger */}
         <button
+          ref={menuToggleRef}
           aria-label="Toggle menu"
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -186,8 +212,7 @@ const NavBar = () => {
 
         {/* Icons */}
         <div className="flex items-center gap-1">
-          <button aria-label="Language" className={iconClass}><GlobeIcon /></button>
-          <button aria-label="Location" className={iconClass}><PinIcon /></button>
+          <a href="https://www.monsterenergy.com/en-us/where-to-buy/" aria-label="Store locator" className={iconClass}><PinIcon /></a>
         </div>
       </div>
 
@@ -201,8 +226,9 @@ const NavBar = () => {
       >
         {navLinks.map((link) => (
           <div key={link.label}>
-              <button
-                onClick={() => link.hasDropdown && setEnergyOpen(!energyOpen)}
+              <NavItem
+                href={link.href}
+                onClick={() => (link.hasDropdown ? setEnergyOpen(!energyOpen) : setMenuOpen(false))}
                 aria-expanded={link.hasDropdown ? energyOpen : undefined}
                 className="
                 flex justify-between items-center w-full text-left
@@ -222,12 +248,12 @@ const NavBar = () => {
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               )}
-            </button>
+            </NavItem>
 
             {link.hasDropdown && energyOpen && (
               <div className="flex flex-col ml-6 border-l-2 border-monster-green bg-main-bg">
 	                {energyDropdownItems.map((item) => (
-	                  <a key={item.label} href={item.href} className="
+	                  <a key={item.label} href={item.href} onClick={() => handleFlavorLink(item.flavor)} className="
 	                    px-4 py-[0.6rem]
 	                    text-[#888888] text-[0.78rem] font-semibold tracking-[0.06em] uppercase
 	                    no-underline transition-colors duration-150 hover:text-monster-green

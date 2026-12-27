@@ -199,7 +199,7 @@ const Preloader = ({ isReady, onExitStart, onComplete }) => {
         </div>
 
         <p className="preloader__status">
-          {isReady ? "Entering the energy" : "Chqarging the experience"}
+          {isReady ? "Entering the energy" : "Charging the experience"}
         </p>
       </div>
     </aside>

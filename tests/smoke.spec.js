@@ -67,4 +67,31 @@ test.describe("homepage smoke", () => {
 
     await expect(page.getByTestId("site-footer")).toBeVisible();
   });
+
+  test("page has a single h1", async ({ page }) => {
+    await waitForExperience(page);
+    await expect(page.getByTestId("site-footer")).toBeAttached();
+
+    await expect(page.locator("h1")).toHaveCount(1);
+  });
+
+  test("energy dropdown opens with the keyboard", async ({ page }) => {
+    await waitForExperience(page);
+
+    await page.getByRole("button", { name: "ENERGY DRINKS" }).focus();
+    await expect(page.getByRole("link", { name: "Monster Ultra" })).toBeVisible();
+  });
+
+  test("mobile flavor link closes the menu and selects the flavor", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await waitForExperience(page);
+
+    const menu = page.getByTestId("mobile-navigation");
+    await page.getByTestId("mobile-menu-toggle").click();
+    await menu.getByRole("button", { name: "ENERGY DRINKS" }).click();
+    await menu.getByRole("link", { name: "Monster Ultra" }).click();
+
+    await expect(menu).toBeHidden();
+    await expect(page.locator(".choose-energy-details h3")).toHaveText("Zero Ultra");
+  });
 });

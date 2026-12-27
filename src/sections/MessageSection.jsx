@@ -147,14 +147,14 @@ const MessageSection = () => {
           <div className="msg-wrapper">
 
             {/* First headline */}
-            <h1
+            <h2
               className="first-message general-title
                          2xl:max-w-4xl md:max-w-2xl max-w-[85vw]
                          text-center font-display"
               style={{ color: "rgba(255,255,255,0.08)" }}
             >
               Born to be wild and
-            </h1>
+            </h2>
 
             {/* "Unleash the Beast" scrolling band */}
             <div
@@ -175,14 +175,14 @@ const MessageSection = () => {
             </div>
 
             {/* Second headline */}
-            <h1
+            <h2
               className="second-message general-title
                          2xl:max-w-7xl md:max-w-4xl max-w-[85vw]
                          text-center font-display"
               style={{ color: "rgba(255,255,255,0.08)" }}
             >
               fuel every drop of raw energy within you
-            </h1>
+            </h2>
 
           </div>
 

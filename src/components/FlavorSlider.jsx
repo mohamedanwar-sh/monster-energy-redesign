@@ -203,7 +203,7 @@ const FlavorSlider = () => {
             )}
 
             {/* flavor name */}
-            <h1 style={{ color: flavor.accent }}>{flavor.name}</h1>
+            <h3 style={{ color: flavor.accent }}>{flavor.name}</h3>
           </div>
         ))}
       </div>
