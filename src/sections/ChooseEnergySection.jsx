@@ -26,16 +26,6 @@ const ChooseEnergySection = () => {
 
   useGSAP(
     () => {
-      const section = sectionRef.current;
-      if (!section) return;
-
-      gsap.to(section, {
-        "--energy-glow": selectedFlavor.glowColor,
-        duration: reduceMotion ? 0 : 0.55,
-        overwrite: "auto",
-        ease: motion.ease.microInteraction,
-      });
-
       canRefs.current.forEach((can, index) => {
         if (!can) return;
 
@@ -71,6 +61,7 @@ const ChooseEnergySection = () => {
       id="choose-energy"
       ref={sectionRef}
       className="choose-energy-section"
+      style={{ "--energy-glow": selectedFlavor.accent }}
     >
       <div className="choose-energy-inner">
         <div className="choose-energy-copy">
@@ -82,9 +73,6 @@ const ChooseEnergySection = () => {
         </div>
 
         <div className="choose-energy-stage">
-          <span className="energy-backdrop" aria-hidden="true">
-            {selectedFlavor.name}
-          </span>
           <div className="choose-energy-glow" aria-hidden="true" />
           {flavorlists.map((flavor, index) => (
             <img
@@ -117,7 +105,7 @@ const ChooseEnergySection = () => {
             </div>
           </div>
 
-          <div className="choose-energy-selector" aria-label="Choose a Monster flavor">
+          <div className="choose-energy-selector" role="group" aria-label="Choose a Monster flavor">
             {flavorlists.map((flavor, index) => (
               <button
                 key={flavor.name}
@@ -128,7 +116,7 @@ const ChooseEnergySection = () => {
                 onClick={() => {
                   if (selectedIndex !== index) setSelectedIndex(index);
                 }}
-                style={{ "--option-accent": flavor.glowColor }}
+                style={{ "--option-accent": flavor.accent }}
               >
                 <span className="choose-energy-swatch" aria-hidden="true" />
                 <span>{flavor.name}</span>
