@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const flavors = ["Original", "Zero Ultra", "Mango Loco", "Pipeline Punch", "Ultra Paradise"];
+
 const waitForExperience = async (page) => {
   await page.goto("/");
   await page.waitForFunction(() => !document.querySelector(".preloader"), {
@@ -117,13 +119,13 @@ test.describe("homepage smoke", () => {
     await expect(page.locator(".choose-energy-details h3")).toHaveText("Zero Ultra");
   });
 
-  for (const width of [375, 1440]) {
+  for (const width of [375, 768, 1440]) {
     test(`reduced motion keeps all flavors static at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await waitForExperience(page);
       const section = page.locator("#flavors");
-      await expect(section.locator(".flavor-card")).toHaveCount(3);
+      await expect(section.locator(".flavor-card")).toHaveCount(flavors.length);
       await expect(section.locator(".flavor-text-scroll")).toHaveCSS("clip-path", "none");
       await expect(section.locator(".first-text-split h2 > *")).toHaveCount(0);
       await expect(page.locator(".pin-spacer > #flavors")).toHaveCount(0);
@@ -134,6 +136,20 @@ test.describe("homepage smoke", () => {
       }
     });
   }
+
+  test("desktop pin reaches the final can and caption", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await waitForExperience(page);
+    const pin = page.locator(".pin-spacer:has(> #flavors)");
+    await pin.evaluate((el) => window.scrollTo({
+      top: window.scrollY + el.getBoundingClientRect().bottom - window.innerHeight - 1,
+      behavior: "instant",
+    }));
+    const last = page.locator(".flavor-card").last();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(last.locator("h3")).toHaveText("Ultra Paradise");
+    await expect(last.locator(".flavor-bg")).toHaveCSS("opacity", "1");
+  });
 
   test("flavors fit below the horizontal slider breakpoint", async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
@@ -150,11 +166,11 @@ test.describe("homepage smoke", () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Choose energy" }).click();
     await expect(page).toHaveURL(/#choose-energy$/);
     await expect(page.locator("#choose-energy")).toBeInViewport();
-    for (const name of ["Mango Loco", "Zero Ultra", "Original"]) {
+    for (const name of flavors) {
       const option = page.getByRole("button", { name: "Select " + name });
       await option.click();
       await expect(option).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(".energy-backdrop")).toHaveText(name);
+      await expect(page.locator(".choose-energy-details h3")).toHaveText(name);
       // Both cans are present during the crossfade. Check the settled state.
       const stage = page.locator(".choose-energy-stage");
       await expect(stage.getByRole("img", { name, exact: true })).toHaveCSS("opacity", "1");
@@ -188,6 +204,29 @@ test.describe("homepage smoke", () => {
         hasTouch: touch,
       });
 
+      test("new menu links select the matching flavor and notes", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await waitForExperience(page);
+        await expect(page.locator(".choose-energy-option")).toHaveCount(5);
+        const nav = page.getByTestId("site-nav");
+        for (const [name, notes] of [
+          ["Pipeline Punch", ["Passion fruit", "Orange", "Guava"]],
+          ["Ultra Paradise", ["Kiwi", "Lime", "Hint of cucumber", "Zero sugar"]],
+        ]) {
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+          if (touch) await page.getByTestId("mobile-menu-toggle").click();
+          const trigger = nav.getByRole("button", { name: "ENERGY DRINKS" });
+          if (await trigger.getAttribute("aria-expanded") !== "true") await trigger.click();
+          await nav.getByRole("link", { name, exact: true }).click();
+          await expect(page.locator("#choose-energy")).toBeInViewport();
+          await expect(page.locator(".choose-energy-details h3")).toHaveText(name);
+          await expect(page.locator(".choose-energy-notes span")).toHaveText(notes);
+          await expect(page.getByRole("button", { name: "Select " + name })).toHaveAttribute("aria-pressed", "true");
+          await expect(page.locator(".choose-energy-stage img:visible")).toHaveAttribute("alt", name);
+          await expect(nav.getByRole("link", { name, exact: true })).toBeHidden();
+        }
+      });
+
       test("headline bands are separate and every creator is reachable", async ({ page }) => {
         await waitForExperience(page);
         const helper = page.locator(".testimonial-helper");
@@ -199,7 +238,9 @@ test.describe("homepage smoke", () => {
             .map((node) => node.getAttribute("aria-label") || node.textContent),
         );
         expect(undersized).toEqual([]);
-        await expect(page.locator(".flavor-notes li")).toHaveCount(9);
+        await expect(page.locator(".flavor-card h3")).toHaveText(flavors);
+        await expect(page.locator(".first-text-split h2")).toHaveText("Explore 5");
+        await expect(page.locator(".flavor-notes li")).toHaveCount(16);
         for (const card of await page.locator(".flavor-card").all()) {
           const can = await card.locator(".drinks").boundingBox();
           const name = await card.locator("h3").boundingBox();
