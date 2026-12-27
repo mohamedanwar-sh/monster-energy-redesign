@@ -267,12 +267,76 @@ test.describe("homepage smoke", () => {
     await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
   });
 
+  test("finder keeps zero sugar and announces an alternative for unsupported tastes", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await waitForExperience(page);
+    const finder = page.locator("#finder");
+    const status = finder.getByRole("status");
+    const tastes = ["Classic", "Citrus", "Tropical", "Fresh"];
+    for (const sugar of ["Any", "Zero sugar"]) {
+      await finder.getByText(sugar, { exact: true }).click();
+      for (const taste of tastes) {
+        await finder.getByText(taste, { exact: true }).click();
+        const fallback = sugar === "Zero sugar" && ["Classic", "Tropical"].includes(taste);
+        const expected = fallback ? "Zero Ultra" : flavors[[0, 1, 2, 4][tastes.indexOf(taste)]];
+        await expect(status.locator("h3")).toHaveText(expected);
+        await expect(status.locator("p")).toContainText(fallback ? "alternative" : "Best match");
+        if (sugar === "Zero sugar") await expect(status.locator("div")).toContainText("Zero sugar");
+        await expect(finder.locator(".featured img")).toHaveCSS("transition-duration", "0s");
+      }
+    }
+  });
+
+  test("Kevin Le opens his local clip and returns focus on Escape", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await waitForExperience(page);
+    const kevin = page.getByRole("button", { name: /Open Kevin Le/ });
+    await kevin.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("iframe")).toHaveCount(0);
+    await expect(dialog.locator("video")).toHaveJSProperty("paused", false);
+    await expect.poll(() => dialog.locator("video").evaluate(video => video.currentSrc))
+      .toMatch(/\/videos\/f7\.(webm|mp4)$/);
+    await page.keyboard.press("Escape");
+    await expect(kevin).toBeFocused();
+  });
+
   for (const width of [390, 768, 1440]) {
     test.describe(`story and reviews at ${width}px`, () => {
       const touch = width < 1000;
       test.use({
         viewport: { width, height: width === 768 ? 1024 : touch ? 844 : 900 },
         hasTouch: touch,
+      });
+
+      test("finder displays five cans and transfers the selected flavor", async ({ page }) => {
+        await waitForExperience(page);
+        const finder = page.locator("#finder");
+        await expect(finder.locator("img")).toHaveCount(5);
+        await expect(finder.getByRole("radio")).toHaveCount(6);
+        for (const label of await finder.locator("label").all()) {
+          const box = await label.boundingBox();
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+        }
+        if (touch) {
+          await finder.getByText("Tropical", { exact: true }).tap();
+        } else {
+          await finder.getByRole("radio", { name: "Classic" }).focus();
+          await page.keyboard.press("ArrowRight");
+          await page.keyboard.press("ArrowRight");
+        }
+        await expect(finder.getByRole("status")).toContainText("Mango Loco");
+        await expect(finder.locator(".match img")).toHaveAttribute("src", /pipeline-punch/);
+        const action = finder.getByRole("link", { name: "Select Mango Loco" });
+        if (touch) await action.tap();
+        else {
+          await page.keyboard.press("Tab");
+          await expect(action).toBeFocused();
+          await page.keyboard.press("Enter");
+        }
+        await expectChoice(page, "Mango Loco");
+        await expect(page.locator("#choose-energy")).toBeFocused();
       });
 
       test("new menu links select the matching flavor and notes", async ({ page }) => {
