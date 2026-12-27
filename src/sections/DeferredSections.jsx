@@ -4,6 +4,7 @@ import BenefitSection from "./BenefitSection";
 import ChooseEnergySection from "./ChooseEnergySection";
 import EnergyProfileSection from "./EnergyProfileSection";
 import FlavorSection from "./FlavorSection";
+import FlavorFinder from "./FlavorFinder";
 import MessageSection from "./MessageSection";
 import TestimonialSection from "./TestimonialSection";
 
@@ -38,6 +39,7 @@ const DeferredSections = () => (
     <ChooseEnergySection />
     <EnergyProfileSection />
     <BenefitSection />
+    <FlavorFinder />
     <EnergyBand />
     <TestimonialSection />
     <Footer />
