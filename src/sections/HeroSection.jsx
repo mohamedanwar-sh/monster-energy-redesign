@@ -4,8 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 import { motion } from "../utils/motion";
 
+import { flavorlists } from "../constants";
+import { selectFlavor } from "../utils/selectFlavor";
+
 const HeroSection = () => {
   const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
+  const [index, setIndex] = useState(0);
+  const flavor = flavorlists[index];
+  const step = delta => setIndex(i => (i + delta + flavorlists.length) % flavorlists.length);
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
@@ -102,7 +108,7 @@ const HeroSection = () => {
 
   return (
     <section id="top" ref={sectionRef} className="bg-main-bg" data-testid="hero-section">
-      <div className="hero-container">
+      <div className="hero-container" style={{ "--hero-accent": flavor.accent }}>
         <div className="absolute inset-0 z-1 overflow-hidden pointer-events-none">
           <img
             src="/images/texture.webp"
@@ -138,19 +144,15 @@ const HeroSection = () => {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(0deg, #000 0%, transparent 55%), linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.56) 42%, rgba(0,0,0,0.18) 100%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.62) 100%)",
+                "linear-gradient(0deg, #000 0%, transparent 69%), linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.76) 45%, rgba(0,0,0,0.18) 100%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.62) 100%)",
             }}
           />
-        </div>
-
-        <div className="hero-product" aria-hidden="true">
-          <img src="/images/original-classic.webp" alt="" width="250" height="625" />
         </div>
 
         <div className="hero-content">
           <div className="hero-copy">
             <p>Monster Energy Redesign Concept</p>
-            <h1>Unleash a sharper energy experience.</h1>
+            <h1>Unleash a sharper <em>energy</em> experience.</h1>
             <span>
               A premium landing page concept for Monster fans, built around bold
               motion, flavor discovery, product energy, and creator reviews.
@@ -166,6 +168,24 @@ const HeroSection = () => {
             <span>Scroll the drop</span>
             <i aria-hidden="true" />
           </a>
+        </div>
+
+        <div className="hero-showcase" role="group" aria-label="Flavor preview">
+          <div className="hero-product" aria-hidden="true">
+            <div className="hero-composition" key={flavor.name}
+              style={{ backgroundImage: `url(/images/${flavor.bg})` }}>
+              <img src={`/images/${flavor.drink}`} alt="" width="250" height="625" />
+            </div>
+          </div>
+          <div className="hero-switch">
+            <button type="button" aria-label="Previous flavor" onClick={() => step(-1)}>←</button>
+            <a href="#choose-energy" onClick={() => selectFlavor(flavor.name)}
+              aria-label={`View ${flavor.name} in Choose Your Energy`}>
+              <span aria-hidden="true">0{index + 1} / 0{flavorlists.length}</span>
+              <strong aria-live="polite" aria-atomic="true">{flavor.name} ↘</strong>
+            </a>
+            <button type="button" aria-label="Next flavor" onClick={() => step(1)}>→</button>
+          </div>
         </div>
       </div>
     </section>

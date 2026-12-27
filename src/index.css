@@ -132,7 +132,7 @@ body::-webkit-scrollbar {
 
   /* ── Hero Section ─────────────────────────────────────────── */
   .hero-container {
-    @apply relative bg-black w-screen h-dvh overflow-hidden;
+    @apply relative mx-auto grid min-h-dvh w-full items-center gap-5 overflow-hidden bg-black px-5 pb-6 pt-20 md:px-10 lg:grid-cols-[1.15fr_1fr] lg:gap-0 lg:px-[max(3.5rem,calc(50vw-46rem))] lg:py-24;
   }
 
   /* The source video has black bars baked in: its picture is the middle 1440px
@@ -152,29 +152,56 @@ body::-webkit-scrollbar {
     @apply inline-flex min-h-11 items-center justify-center border border-monster-green bg-monster-green px-4 text-sm font-black uppercase tracking-widest text-black;
   }
 
+  .hero-showcase {
+    @apply relative z-10 row-start-1 grid justify-items-center gap-3 self-end lg:col-start-2 lg:self-center lg:gap-7;
+  }
+
   .hero-product {
-    @apply pointer-events-none absolute z-10 hidden lg:block;
-    top: 54%;
-    right: max(8vw, calc(50% - 35rem));
-    translate: 0 -50%;
-    width: min(20vw, 26dvh, 18rem);
-    rotate: 10deg;
+    @apply relative w-full;
+    height: clamp(9rem, 29dvh, 48vw);
+
+    @media (width >= 64rem) {
+      height: min(59dvh, 41vw, 36rem);
+    }
 
     &::before {
       content: "";
       position: absolute;
-      inset: -24% -90%;
-      background: radial-gradient(ellipse, #88be0080, #7cb70130 40%, transparent 70%);
+      inset: -14% -8%;
+      background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--hero-accent) 53%, transparent), transparent);
+    }
+
+    .hero-composition {
+      @apply relative grid h-full place-items-center bg-contain bg-center bg-no-repeat;
     }
 
     img {
-      position: relative;
-      width: 100%;
-      filter: drop-shadow(0 1.5rem 1.5rem #000c);
+      @apply absolute h-full w-auto object-contain;
+      rotate: 8deg;
+      filter: drop-shadow(0 1rem 1rem #000c);
     }
 
     @media (prefers-reduced-motion: no-preference) {
       img { animation: can-float 4s ease-in-out infinite alternate; }
+      .hero-composition { animation: unveil 320ms ease-out; }
+    }
+  }
+
+  @keyframes unveil {
+    from { opacity: 0.4; transform: translateY(8px) scale(0.96); }
+  }
+
+  .hero-switch {
+    @apply relative flex items-center gap-3 bg-black/80 px-1 py-1;
+    button {
+      @apply grid size-11 cursor-pointer place-items-center border border-white/45 text-2xl leading-none;
+      &:hover, &:focus-visible, &:active { background: var(--hero-accent); color: black; }
+    }
+    a {
+      @apply grid min-h-11 min-w-36 place-content-center text-center text-lg font-black uppercase leading-tight;
+      span { @apply text-xs tracking-widest text-white/80; }
+      strong { color: var(--hero-accent); }
+      &:hover strong, &:focus-visible strong { text-decoration: underline; }
     }
   }
 
@@ -183,11 +210,11 @@ body::-webkit-scrollbar {
   }
 
   .hero-content {
-    @apply absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-5 pb-10 md:px-10 md:pb-14 xl:px-14;
+    @apply relative z-20 flex w-full flex-col items-start gap-4 self-start lg:col-start-1 lg:row-start-1 lg:self-center lg:gap-6;
   }
 
   .hero-copy {
-    @apply max-w-4xl lg:max-w-[min(57vw,48rem)];
+    @apply max-w-3xl;
 
     p {
       @apply mb-4 w-fit bg-black/80 px-2 py-1 text-sm font-black uppercase tracking-[0.22em];
@@ -196,7 +223,7 @@ body::-webkit-scrollbar {
     }
 
     h1 {
-      @apply max-w-5xl text-6xl font-black uppercase leading-[0.94] text-white md:text-8xl lg:text-[min(8.1vw,14dvh,7.75rem)];
+      @apply max-w-5xl text-6xl font-black uppercase leading-[0.94] text-white md:text-7xl lg:text-[min(7.3vw,12dvh,7rem)];
       font-family: "Barlow Condensed", sans-serif;
       text-shadow:
         0 0 3rem rgba(124, 183, 1, 0.22),
@@ -207,6 +234,11 @@ body::-webkit-scrollbar {
       @apply mt-5 block max-w-2xl text-base leading-[1.5] text-white/90 md:text-xl;
       font-family: "Barlow", sans-serif;
     }
+  }
+
+  .hero-copy h1 em {
+    color: var(--hero-accent);
+    font-style: normal;
   }
 
   .hero-actions {
@@ -253,12 +285,8 @@ body::-webkit-scrollbar {
   }
 
   @media (max-width: 767px) {
-    .hero-content {
-      padding-bottom: 2rem;
-    }
-
     .hero-copy h1 {
-      font-size: clamp(3.35rem, 16vw, 5rem);
+      font-size: clamp(2.65rem, min(12.7vw, 6.2dvh), 4.5rem);
     }
 
     .hero-actions a {
