@@ -1,9 +1,11 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "react-responsive";
 import { motion } from "../utils/motion";
 
 const HeroSection = () => {
+  const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
@@ -18,7 +20,6 @@ const HeroSection = () => {
       const heroCopy = section.querySelector(".hero-copy");
       const heroActions = section.querySelector(".hero-actions");
       const heroScrollCue = section.querySelector(".hero-scroll-cue");
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       if (reduceMotion) return;
       gsap.fromTo(
@@ -44,11 +45,12 @@ const HeroSection = () => {
       });
 
       heroTl
+        .to(".hero-product", { yPercent: -16, ease: motion.ease.scrollScrub })
         .to(heroVideo, {
           scale: 1.04,
           yPercent: 8,
           ease: motion.ease.scrollScrub,
-        })
+        }, "<")
         .to(
           heroTexture,
           {
@@ -59,7 +61,7 @@ const HeroSection = () => {
           "<",
         );
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [reduceMotion], revertOnUpdate: true },
   );
 
   useEffect(() => {
@@ -90,9 +92,13 @@ const HeroSection = () => {
     const video = videoRef.current;
     if (!video) return;
 
+    if (reduceMotion) {
+      video.pause();
+      return;
+    }
     video.load();
     video.play().catch(() => {});
-  }, [shouldLoadVideo]);
+  }, [shouldLoadVideo, reduceMotion]);
 
   return (
     <section id="top" ref={sectionRef} className="bg-main-bg" data-testid="hero-section">
@@ -110,7 +116,7 @@ const HeroSection = () => {
 
           <video
             ref={videoRef}
-            autoPlay
+            autoPlay={!reduceMotion}
             loop
             muted
             playsInline
@@ -119,7 +125,7 @@ const HeroSection = () => {
             className="hero-video absolute top-0 h-full object-cover"
             aria-label="Monster Energy hero video"
           >
-            {shouldLoadVideo && (
+            {shouldLoadVideo && !reduceMotion && (
               <>
                 <source src="/videos/zaza.webm" type="video/webm" />
                 <source src="/videos/zaza.mp4" type="video/mp4" />
@@ -135,6 +141,10 @@ const HeroSection = () => {
                 "linear-gradient(0deg, #000 0%, transparent 55%), linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.56) 42%, rgba(0,0,0,0.18) 100%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.62) 100%)",
             }}
           />
+        </div>
+
+        <div className="hero-product" aria-hidden="true">
+          <img src="/images/original-classic.webp" alt="" width="250" height="625" />
         </div>
 
         <div className="hero-content">

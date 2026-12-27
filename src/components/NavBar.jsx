@@ -55,8 +55,12 @@ const NavBar = () => {
       const navbar = navRef.current;
       if (!navbar) return;
       
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = range > 0 ? currentScrollY / range : 0;
+      navbar.style.setProperty("--progress", Math.min(1, Math.max(0, progress)));
+
       if (currentScrollY > lastScrollY && currentScrollY > 80) {
-        navbar.style.transform = 'translateY(-100%)';
+        navbar.style.transform = 'translateY(calc(-100% + 3px))';
       } else {
         navbar.style.transform = 'translateY(0)';
       }
@@ -72,9 +76,11 @@ const NavBar = () => {
       }
     };
 
+    window.addEventListener('resize', onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
+      window.removeEventListener('resize', onScroll);
       window.removeEventListener('scroll', onScroll);
     };
   }, []);
@@ -108,9 +114,9 @@ const NavBar = () => {
     >
 
       {/* ════════════════════════════════════════════════════════
-          DESKTOP — max-w-[1026px] centered · h-20 (80px)
+          DESKTOP
       ════════════════════════════════════════════════════════ */}
-      <div className="hidden lg:flex items-center justify-between max-w-256.5 mx-auto px-6 h-20">
+      <div className="hidden lg:flex items-center justify-between max-w-7xl mx-auto px-5 xl:px-14 h-20">
 
         {/* Desktop logo */}
         <a href="/" className="flex min-h-11 items-center shrink-0">
@@ -148,7 +154,7 @@ const NavBar = () => {
                 onFocus={link.hasDropdown ? () => setDesktopOpen(true) : undefined}
                 onClick={link.hasDropdown ? () => setDesktopOpen(true) : undefined}
                 className="
-                relative flex items-center gap-1 px-4 h-full
+                relative flex items-center gap-1 px-2 xl:px-4 h-full
                 text-white text-sm font-bold tracking-[0.08em] uppercase
                 bg-transparent border-none cursor-pointer whitespace-nowrap
                 transition-colors duration-200 hover:text-monster-green
@@ -191,8 +197,8 @@ const NavBar = () => {
           ))}
         </ul>
 
-        {/* Desktop icons */}
         <div className="flex items-center gap-2">
+          <a className="nav-choose" href="#choose-energy">Choose energy</a>
           <a href="https://www.monsterenergy.com/en-us/where-to-buy/" aria-label="Store locator" className={iconClass}><PinIcon /></a>
         </div>
       </div>
@@ -285,6 +291,7 @@ const NavBar = () => {
         ))}
       </div>
 
+      <span aria-hidden="true" className="nav-progress" />
     </nav>
   );
 };

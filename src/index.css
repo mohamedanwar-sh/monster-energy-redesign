@@ -137,12 +137,51 @@ body::-webkit-scrollbar {
     max-width: none;
   }
 
+  .nav-progress {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left bg-monster-green;
+    transform: scaleX(var(--progress, 0));
+  }
+
+  .nav-choose {
+    @apply inline-flex min-h-11 items-center justify-center border border-monster-green bg-monster-green px-4 text-sm font-black uppercase tracking-widest text-black;
+  }
+
+  .hero-product {
+    @apply pointer-events-none absolute z-10 hidden lg:block;
+    top: 54%;
+    right: max(8vw, calc(50% - 35rem));
+    translate: 0 -50%;
+    width: min(20vw, 26dvh, 18rem);
+    rotate: 10deg;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -24% -90%;
+      background: radial-gradient(ellipse, #88be0080, #7cb70130 40%, transparent 70%);
+    }
+
+    img {
+      position: relative;
+      width: 100%;
+      filter: drop-shadow(0 1.5rem 1.5rem #000c);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      img { animation: can-float 4s ease-in-out infinite alternate; }
+    }
+  }
+
+  @keyframes can-float {
+    to { translate: 0 -2.5%; }
+  }
+
   .hero-content {
     @apply absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-5 pb-10 md:px-10 md:pb-14 xl:px-14;
   }
 
   .hero-copy {
-    @apply max-w-4xl;
+    @apply max-w-4xl lg:max-w-[min(57vw,48rem)];
 
     p {
       @apply mb-4 text-sm font-black uppercase tracking-[0.22em];
@@ -151,7 +190,7 @@ body::-webkit-scrollbar {
     }
 
     h1 {
-      @apply max-w-5xl text-6xl font-black uppercase leading-[0.94] text-white md:text-8xl xl:text-[8.5rem];
+      @apply max-w-5xl text-6xl font-black uppercase leading-[0.94] text-white md:text-8xl lg:text-[min(8.1vw,14dvh,7.75rem)];
       font-family: "Barlow Condensed", sans-serif;
       text-shadow:
         0 0 3rem rgba(124, 183, 1, 0.22),
