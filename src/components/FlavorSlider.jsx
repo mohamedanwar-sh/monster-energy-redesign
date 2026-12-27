@@ -78,7 +78,6 @@ const FlavorSlider = ({ reduceMotion }) => {
 
       q(".flavor-card").forEach((card) => {
         const bg = card.querySelector(".flavor-bg");
-        const elements = card.querySelector(".flavor-elements");
 
         if (!isStacked && horizontalTl) {
           if (bg) {
@@ -90,26 +89,6 @@ const FlavorSlider = ({ reduceMotion }) => {
                 autoAlpha: 1,
                 scale: 1,
                 duration: 1.2,
-                ease: motion.ease.microInteraction,
-                scrollTrigger: {
-                  trigger: card,
-                  start: "left 85%",
-                  toggleActions: "play none none reverse",
-                  containerAnimation: horizontalTl,
-                },
-              },
-            );
-          }
-
-          if (elements) {
-            gsap.fromTo(
-              elements,
-              { yPercent: 20, autoAlpha: 0 },
-              {
-                yPercent: 0,
-                autoAlpha: 1,
-                duration: 1,
-                delay: 0.2,
                 ease: motion.ease.microInteraction,
                 scrollTrigger: {
                   trigger: card,
@@ -143,23 +122,6 @@ const FlavorSlider = ({ reduceMotion }) => {
           );
         }
 
-        if (elements) {
-          gsap.fromTo(
-            elements,
-            { yPercent: 15, autoAlpha: 0 },
-            {
-              yPercent: 0,
-              autoAlpha: 1,
-              duration: 1,
-              ease: motion.ease.microInteraction,
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-                toggleActions: "play none none reverse",
-              },
-            },
-          );
-        }
       });
 
       // The pinned track moves horizontally as the page scrolls vertically.
@@ -218,17 +180,6 @@ const FlavorSlider = ({ reduceMotion }) => {
                 className="drinks"
               />
 
-              {/* elements — animated: float up + fade in after bg */}
-              {flavor.elements && (
-                <img
-                  src={`/images/${flavor.elements}`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="flavor-elements elements"
-                  style={{ opacity: reduceMotion ? 1 : 0 }}
-                />
-              )}
             </div>
             <h3>{flavor.name}</h3>
             <ul className="flavor-notes">

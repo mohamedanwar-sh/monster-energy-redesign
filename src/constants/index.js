@@ -2,7 +2,7 @@ const flavorlists = [
   {
     name: "Original",
     navLabel: "Original Monster",
-    bg: "24-optimized.webp",
+    bg: "original-citrus.webp",
     drink: "original-classic.webp",
     accent: "var(--color-monster-green)",
     notes: ["Citrus bite", "Classic rush", "Full throttle"],
@@ -10,12 +10,11 @@ const flavorlists = [
     rotation: "rotate-[-2deg]",
   },
   {
-    
+
     name: "Zero Ultra",
     navLabel: "Monster Ultra",
-    bg: "34343-optimized.webp",
+    bg: "ultra-ice.webp",
     drink: "zero-ultra-silver.webp",
-    elements: "ultra-white-elements-optimized.webp",
     accent: "var(--color-ultra-white)",
     notes: ["Zero sugar", "Clean finish", "Light citrus"],
     bestFor: "Gym sessions, crisp mornings, and a sharper zero-sugar feel.",
@@ -24,9 +23,8 @@ const flavorlists = [
   {
     name: "Mango Loco",
     navLabel: "Monster Juice",
-    bg: "tecmango-optimized.webp",
+    bg: "mango-fruit.webp",
     drink: "mango-loco.webp",
-    elements: "mango-elements-optimized.webp",
     accent: "var(--color-juice-mango)",
     notes: ["Mango punch", "Juiced body", "Tropical snap"],
     bestFor: "Hot afternoons, pre-game energy, and a louder flavor mood.",
