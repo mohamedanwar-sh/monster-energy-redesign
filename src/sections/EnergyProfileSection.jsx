@@ -113,6 +113,7 @@ const EnergyProfileSection = () => {
         <div className="energy-profile-heading">
           <p>Energy Profile</p>
           <h2>Dial your intensity</h2>
+          <small id="profile-note">Concept visualization, not product data</small>
         </div>
 
         <div className="energy-profile-grid">
@@ -135,6 +136,7 @@ const EnergyProfileSection = () => {
               <div
                 className="energy-profile-track"
                 role="meter"
+                aria-describedby="profile-note"
                 aria-label={profile.label}
                 aria-valuemin="0"
                 aria-valuemax="100"

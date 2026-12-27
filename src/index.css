@@ -467,10 +467,30 @@ body::-webkit-scrollbar {
       transform: translateZ(0);
     }
 
+    .energy-backdrop {
+      position: absolute;
+      pointer-events: none;
+      color: var(--energy-glow);
+      opacity: 0.24;
+      rotate: -8deg;
+      font: 700 min(23vw, 11rem)/0.82 var(--font-display);
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: -0.035em;
+      width: max-content;
+      max-width: 100vw;
+      z-index: -1;
+
+      @media (width >= 80rem) {
+        font-size: min(11vw, 10rem);
+        max-width: 42vw;
+      }
+    }
+
     .choose-energy-glow {
       @apply absolute left-1/2 top-1/2 h-[72%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full;
       background:
-        radial-gradient(circle, color-mix(in srgb, var(--energy-glow) 48%, transparent), transparent 64%);
+        radial-gradient(circle, color-mix(in srgb, var(--energy-glow) 62%, transparent), transparent 64%);
       filter: blur(34px);
       opacity: 0.82;
     }
@@ -533,7 +553,14 @@ body::-webkit-scrollbar {
     }
 
     .choose-energy-option[aria-pressed="true"] {
-      box-shadow: inset 4px 0 var(--option-accent);
+      color: black;
+      background: var(--energy-glow);
+      border-color: var(--energy-glow);
+
+      .choose-energy-swatch {
+        background: black;
+        clip-path: polygon(0 40%, 36% 72%, 85% 0, 100% 15%, 40% 100%, 0 65%);
+      }
     }
 
     @media (width < 80rem) {
@@ -620,6 +647,11 @@ body::-webkit-scrollbar {
       }
     }
 
+    #profile-note {
+      @apply mt-5 block border-l-2 border-monster-green pl-3 text-sm font-medium text-white/90 md:text-base;
+      font-family: var(--font-body);
+    }
+
     .energy-profile-grid {
       @apply grid gap-4;
     }
@@ -655,17 +687,18 @@ body::-webkit-scrollbar {
     }
 
     .energy-profile-track {
-      @apply relative mt-5 h-3 overflow-hidden bg-white/10 md:h-4;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+      @apply relative mt-5 h-5 overflow-hidden bg-white/15 md:h-6;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(105deg, transparent 0 12px, #080808 12px 15px);
+      }
     }
 
     .energy-profile-fill {
       @apply absolute inset-y-0 left-0 block w-full;
-      background:
-        linear-gradient(90deg, color-mix(in srgb, var(--profile-accent) 45%, #111), var(--profile-accent), rgba(255, 255, 255, 0.78));
-      box-shadow:
-        0 0 20px color-mix(in srgb, var(--profile-accent) 72%, transparent),
-        0 0 42px color-mix(in srgb, var(--profile-accent) 36%, transparent);
+      background: linear-gradient(90deg, var(--profile-accent), color-mix(in srgb, var(--profile-accent) 74%, white));
       transform: scaleX(0);
       transform-origin: left center;
       will-change: transform;

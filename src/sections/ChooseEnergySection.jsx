@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
+import { useMediaQuery } from "react-responsive";
 import gsap from "gsap";
 import { flavorlists } from "../constants";
 import { motion } from "../utils/motion";
 
 const ChooseEnergySection = () => {
+  const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const sectionRef = useRef(null);
   const canRefs = useRef([]);
@@ -29,7 +31,8 @@ const ChooseEnergySection = () => {
 
       gsap.to(section, {
         "--energy-glow": selectedFlavor.glowColor,
-        duration: 0.55,
+        duration: reduceMotion ? 0 : 0.55,
+        overwrite: "auto",
         ease: motion.ease.microInteraction,
       });
 
@@ -42,7 +45,7 @@ const ChooseEnergySection = () => {
           yPercent: index === selectedIndex ? 0 : 4,
           scale: index === selectedIndex ? 1 : 0.82,
           rotate: index === selectedIndex ? 0 : -3,
-          duration: index === selectedIndex ? 0.65 : 0.28,
+          duration: reduceMotion ? 0 : index === selectedIndex ? 0.65 : 0.32,
           ease: motion.ease.entrance,
           overwrite: true,
         });
@@ -50,17 +53,17 @@ const ChooseEnergySection = () => {
 
       gsap.fromTo(
         detailRef.current,
-        { autoAlpha: 0, y: 18 },
+        { autoAlpha: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 18 },
         {
           autoAlpha: 1,
           y: 0,
-          duration: 0.48,
+          duration: reduceMotion ? 0 : 0.48,
           ease: motion.ease.entrance,
           overwrite: true,
         },
       );
     },
-    { scope: sectionRef, dependencies: [selectedIndex] },
+    { scope: sectionRef, dependencies: [selectedIndex, reduceMotion] },
   );
 
   return (
@@ -68,7 +71,6 @@ const ChooseEnergySection = () => {
       id="choose-energy"
       ref={sectionRef}
       className="choose-energy-section"
-      style={{ "--energy-glow": selectedFlavor.glowColor }}
     >
       <div className="choose-energy-inner">
         <div className="choose-energy-copy">
@@ -79,7 +81,10 @@ const ChooseEnergySection = () => {
           </h2>
         </div>
 
-        <div className="choose-energy-stage" aria-live="polite">
+        <div className="choose-energy-stage">
+          <span className="energy-backdrop" aria-hidden="true">
+            {selectedFlavor.name}
+          </span>
           <div className="choose-energy-glow" aria-hidden="true" />
           {flavorlists.map((flavor, index) => (
             <img
@@ -98,7 +103,7 @@ const ChooseEnergySection = () => {
         </div>
 
         <div className="choose-energy-panel">
-          <div ref={detailRef} className="choose-energy-details">
+          <div ref={detailRef} className="choose-energy-details" aria-live="polite" aria-atomic="true">
             <p className="choose-energy-label">Selected flavor</p>
             <h3 style={{ color: selectedFlavor.accent }}>{selectedFlavor.name}</h3>
             <div className="choose-energy-notes">
