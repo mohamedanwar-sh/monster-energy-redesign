@@ -19,10 +19,8 @@ const TestimonialSection = () => {
   const closeButtonRef = useRef(null);
   const triggerButtonRef = useRef(null);
   const vdRef = useRef([]);
-  const pendingPlayIndexRef = useRef(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [shouldLoadPreviewVideos, setShouldLoadPreviewVideos] = useState(false);
+  const isModalOpen = Boolean(selectedVideo);
   const canHover = useMediaQuery({ query: "(hover: hover) and (pointer: fine)" });
   const isDesktop = useMediaQuery({ query: "(min-width: 1280px)" });
   const modalTitleId = "testimonial-modal-title";
@@ -118,62 +116,11 @@ const TestimonialSection = () => {
     { dependencies: [isDesktop], scope: sectionRef, revertOnUpdate: true }
   );
 
-  useEffect(() => {
-    if (shouldLoadPreviewVideos) return undefined;
-
-    const section = sectionRef.current;
-    if (!section || !("IntersectionObserver" in window)) {
-      setShouldLoadPreviewVideos(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-
-        setShouldLoadPreviewVideos(true);
-        observer.disconnect();
-      },
-      { rootMargin: "600px 0px" },
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, [shouldLoadPreviewVideos]);
-
   const handlePlay = (index) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!shouldLoadPreviewVideos) {
-      pendingPlayIndexRef.current = index;
-      setShouldLoadPreviewVideos(true);
-      return;
-    }
-
     const video = vdRef.current[index];
-    if (video && !video.currentSrc) {
-      video.load();
-    }
-
-    if (video && video.paused) {
-      playPreviewVideo(video);
-    }
+    if (video) playPreviewVideo(video);
   };
-
-  useEffect(() => {
-    if (!shouldLoadPreviewVideos || pendingPlayIndexRef.current === null) return;
-
-    const index = pendingPlayIndexRef.current;
-    pendingPlayIndexRef.current = null;
-
-    window.requestAnimationFrame(() => {
-      const video = vdRef.current[index];
-      if (!video) return;
-
-      video.load();
-      playPreviewVideo(video);
-    });
-  }, [shouldLoadPreviewVideos]);
 
   const handlePause = (index) => {
     const video = vdRef.current[index];
@@ -183,7 +130,6 @@ const TestimonialSection = () => {
   };
 
   const closeModal = useCallback(() => {
-    setIsModalOpen(false);
     setSelectedVideo(null);
 
     window.requestAnimationFrame(() => {
@@ -238,12 +184,9 @@ const TestimonialSection = () => {
     };
   }, [isModalOpen, closeModal]);
 
-  const handleClick = (link, cardName, triggerButton) => {
-    if (link) {
-      triggerButtonRef.current = triggerButton;
-      setSelectedVideo({ link, name: cardName });
-      setIsModalOpen(true);
-    }
+  const handleClick = (card, triggerButton) => {
+    triggerButtonRef.current = triggerButton;
+    setSelectedVideo(card);
   };
 
   const getYouTubeEmbedUrl = (url) => {
@@ -279,8 +222,8 @@ const TestimonialSection = () => {
 
         <p className="testimonial-helper">
           {canHover
-            ? "Hover to preview. Click a creator to watch the full review."
-            : "Tap a creator to watch the full review."}
+            ? "Hover to preview. Click a creator to watch the review."
+            : "Tap a creator to watch the review."}
         </p>
 
         <div className="pin-box">
@@ -293,25 +236,20 @@ const TestimonialSection = () => {
               onMouseLeave={() => handlePause(index)}
               onFocus={() => canHover && handlePlay(index)}
               onBlur={() => handlePause(index)}
-              onClick={(event) => handleClick(card.link, card.name, event.currentTarget)}
+              onClick={(event) => handleClick(card, event.currentTarget)}
               aria-label={`Open ${card.name.trim()}'s Monster review`}
-              style={{ cursor: card.link ? "pointer" : "default" }}
             >
               <video
                 ref={(el) => (vdRef.current[index] = el)}
                 playsInline
                 muted
                 loop
-                preload="metadata"
+                preload="none"
                 poster={card.poster}
                 className="size-full object-cover"
               >
-                {shouldLoadPreviewVideos && (
-                  <>
-                    <source src={card.webm} type="video/webm" />
-                    <source src={card.mp4} type="video/mp4" />
-                  </>
-                )}
+                <source src={card.webm} type="video/webm" />
+                <source src={card.mp4} type="video/mp4" />
               </video>
               
               {/* Profile Image + Name - Bottom Left */}
@@ -339,7 +277,6 @@ const TestimonialSection = () => {
               )}
 
               {/* Play Overlay Indicator */}
-              {card.link && (
                 <div className="testimonial-play-overlay absolute inset-0 bg-black/0 transition-colors duration-200 flex items-center justify-center">
                   <div className="testimonial-play-icon transition-opacity duration-200 transform">
                     <svg 
@@ -351,14 +288,13 @@ const TestimonialSection = () => {
                     </svg>
                   </div>
                 </div>
-              )}
             </button>
           ))}
         </div>
       </section>
 
       {/* Modal */}
-      {isModalOpen && selectedVideo && (
+      {selectedVideo && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md"
           role="dialog"
@@ -389,13 +325,13 @@ const TestimonialSection = () => {
 
             {/* Video title with circular profile image + #88BE00 border */}
             <div className="p-4 pr-16 flex items-center gap-3">
-              {cards.find(c => c.name === selectedVideo.name)?.img && (
+              {selectedVideo.img && (
                 <div 
                   className="w-10 h-10 rounded-full overflow-hidden"
                   style={{ border: "2px solid #88BE00" }}
                 >
                   <img 
-                    src={cards.find(c => c.name === selectedVideo.name)?.img} 
+                    src={selectedVideo.img}
                     alt={selectedVideo.name.trim()}
                     loading="lazy"
                     decoding="async"
@@ -413,7 +349,7 @@ const TestimonialSection = () => {
 
             {/* Video container */}
             <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
-              {selectedVideo.link.includes("youtube") ? (
+              {selectedVideo.link ? (
                 <iframe
                   className="absolute top-0 left-0 w-full h-full"
                   src={getYouTubeEmbedUrl(selectedVideo.link)}
@@ -427,12 +363,13 @@ const TestimonialSection = () => {
                 <video
                   className="absolute top-0 left-0 w-full h-full object-contain"
                   controls
+                  playsInline
                   autoPlay
                   preload="metadata"
-                  poster={cards.find(c => c.name === selectedVideo.name)?.poster}
+                  poster={selectedVideo.poster}
                 >
-                  <source src={cards.find(c => c.name === selectedVideo.name)?.webm} type="video/webm" />
-                  <source src={cards.find(c => c.name === selectedVideo.name)?.mp4} type="video/mp4" />
+                  <source src={selectedVideo.webm} type="video/webm" />
+                  <source src={selectedVideo.mp4} type="video/mp4" />
                 </video>
               )}
             </div>

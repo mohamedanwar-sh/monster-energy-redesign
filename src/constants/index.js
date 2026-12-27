@@ -113,7 +113,6 @@ const cards = [
     mp4: "/videos/f7.mp4",
     webm: "/videos/f7.webm",
     poster: "/videos/posters/f7-poster.webp",
-    link: "https://www.youtube.com/watch?v=30nxF0nsQzo",
     rotation: "rotate-z-[-3deg]",
     name: "Kevin Le",
     img: "/images/profile-7.webp",

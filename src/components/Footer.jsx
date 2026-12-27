@@ -154,6 +154,9 @@ const Footer = () => {
         <a href="https://www.monsterenergy.com/en-us/terms-of-use/" className="hover:text-monster-green transition-colors">Terms of Use</a>
         <a href="https://www.monsterenergy.com/en-us/privacy-policy/" className="hover:text-monster-green transition-colors">Do Not Sell or Share My Personal Information</a>
       </div>
+      <p className="mt-4 text-center text-sm text-white/75">
+        Unofficial concept project. Not affiliated with Monster Energy Company.
+      </p>
     </footer>
   );
 };
