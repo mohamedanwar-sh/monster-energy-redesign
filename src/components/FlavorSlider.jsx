@@ -43,6 +43,19 @@ const FlavorSlider = ({ reduceMotion }) => {
             invalidateOnRefresh: true,
           },
         });
+        // Clear the trailing title before the first can reaches center.
+        const title = section.querySelector(".general-title");
+        gsap.to(title, {
+          autoAlpha: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${distanceTo(slider.querySelector(".flavor-card"))}`,
+            scrub: motion.scrub,
+            invalidateOnRefresh: true,
+          },
+        });
         horizontalTl.to(section.querySelector(".flavor-track"), {
           x: () => -travel(),
           ease: motion.ease.scrollScrub,
@@ -121,7 +134,6 @@ const FlavorSlider = ({ reduceMotion }) => {
             },
           );
         }
-
       });
 
       // The pinned track moves horizontally as the page scrolls vertically.
@@ -179,7 +191,6 @@ const FlavorSlider = ({ reduceMotion }) => {
                 decoding="async"
                 className="drinks"
               />
-
             </div>
             <h3>{flavor.name}</h3>
             <ul className="flavor-notes">

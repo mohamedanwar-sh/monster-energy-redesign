@@ -339,7 +339,7 @@ body::-webkit-scrollbar {
 
       .flavors {
         @apply h-full w-full flex flex-col motion-safe:xl:flex-row items-center
-               motion-safe:xl:gap-[22vw] md:gap-14 gap-7 xl:flex-nowrap;
+               motion-safe:xl:gap-[calc(50vw-17rem)] md:gap-14 gap-7 xl:flex-nowrap;
 
         .flavor-card {
           @apply block flex-none cursor-pointer text-center;
@@ -482,7 +482,8 @@ body::-webkit-scrollbar {
       @apply relative z-10 text-center xl:text-left;
 
       h2 {
-        @apply mt-4 text-5xl font-black uppercase leading-none text-white md:text-7xl xl:text-[min(6vw,6rem)];
+        @apply mt-4 text-5xl font-black uppercase leading-none text-white md:text-7xl xl:text-[min(4.6vw,4.25rem)];
+        text-wrap: balance;
         font-family: "Barlow Condensed", sans-serif;
 
         span {
@@ -522,11 +523,11 @@ body::-webkit-scrollbar {
     }
 
     .choose-energy-panel {
-      @apply relative z-10 flex flex-col gap-7;
+      @apply relative z-10 flex flex-col gap-5 xl:gap-7;
     }
 
     .choose-energy-details {
-      @apply min-h-[17rem] border-l-2 pl-5;
+      @apply xl:min-h-[17rem] border-l-2 pl-5;
       border-color: var(--energy-glow);
     }
 
@@ -749,7 +750,7 @@ body::-webkit-scrollbar {
 
   /* ── Benefit Section ──────────────────────────────────────── */
   .benefit-section {
-    @apply relative overflow-hidden bg-black px-5 py-20 md:px-10 md:py-24 xl:px-14;
+    @apply relative overflow-hidden bg-black px-5 py-20 md:px-10 md:pt-20 md:pb-10 xl:px-14;
     background-color: var(--color-black);
     isolation: isolate;
 
@@ -928,7 +929,9 @@ body::-webkit-scrollbar {
 
     @media (max-width: 767px) {
       padding-top: 4.5rem;
-      padding-bottom: 4.5rem;
+      padding-bottom: 2rem;
+
+      .benefit-card-top { margin-bottom: 1rem; }
 
       .benefit-inner {
         gap: 2rem;
@@ -984,7 +987,7 @@ body::-webkit-scrollbar {
 
     .testimonial-title-stack {
       @apply text-center uppercase xl:gap-[2vw];
-      font: 700 clamp(4rem, 21vw, 8rem)/0.9 var(--font-display);
+      font: 700 clamp(3.5rem, 16vw, 6rem)/0.9 var(--font-display);
       letter-spacing: -0.02em;
       color: var(--color-monster-green);
 
@@ -998,17 +1001,23 @@ body::-webkit-scrollbar {
     }
 
     .pin-box {
-      @apply flex w-full flex-wrap items-center justify-center gap-8 px-5 md:gap-10 xl:flex-nowrap xl:gap-0;
+      @apply flex w-full flex-wrap items-center justify-center gap-4 px-4 md:gap-6 xl:flex-nowrap xl:gap-0;
     }
 
     .vd-card {
       @apply relative shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 border-white/20 bg-black;
-      width: min(70vw, 18rem);
+      width: min(calc(50% - 0.5rem), 15rem);
+      @media (48rem <= width < 80rem) { width: min(calc(33.333% - 1rem), 15rem); }
       aspect-ratio: 9 / 16;
-      rotate: -3deg;
+      rotate: -1deg;
       transition: border-color 150ms ease-out, translate 200ms ease-out;
 
-      &:nth-child(even) { rotate: 3deg; }
+      &:nth-child(even) { rotate: 1deg; }
+      &:active { border-color: white; }
+      &:active .testimonial-play-icon { background: var(--color-monster-green); }
+      @media (width < 30rem) {
+        .testimonial-play-icon { width: 44px; height: 44px; }
+      }
 
       &:hover, &:focus-visible {
         z-index: 1;
@@ -1021,6 +1030,8 @@ body::-webkit-scrollbar {
 
       @media (width >= 80rem) {
         width: min(15vw, 26dvh);
+        rotate: -3deg;
+        &:nth-child(even) { rotate: 3deg; }
         & + .vd-card { margin-left: -1.8vw; }
       }
     }
@@ -1329,7 +1340,7 @@ html.preloader-active body {
 
 /* Flavor finder */
 #finder {
-  @apply relative overflow-clip bg-black px-4 py-16 text-center text-white md:py-20;
+  @apply relative overflow-clip bg-black px-4 py-14 text-center text-white md:py-16;
   font-family: var(--font-sans);
   background: radial-gradient(ellipse at 50% 53%, color-mix(in srgb, var(--pick) 14%, black), black 65%);
 
@@ -1362,7 +1373,7 @@ html.preloader-active body {
 
   .finder-lineup {
     @apply mx-auto my-9 grid max-w-4xl grid-cols-5 items-center;
-    height: clamp(8rem, 39vw, 21rem);
+    height: clamp(8rem, min(39vw, 31dvh), 21rem);
 
     div {
       @apply relative grid h-full min-h-0 place-items-center;

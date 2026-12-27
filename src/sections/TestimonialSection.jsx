@@ -254,10 +254,10 @@ const TestimonialSection = () => {
               
               {/* Profile Image + Name - Bottom Left */}
               {card.img && (
-                <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 bg-linear-to-t from-black via-black/75 to-transparent px-3 pb-3 pt-8">
+                <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1.5 bg-linear-to-t from-black via-black/75 to-transparent px-1.5 pb-2 md:px-3 md:pb-3 pt-8">
                   {/* Circular profile image with #88BE00 border ring */}
                   <div 
-                    className="size-8 shrink-0 rounded-full overflow-hidden shadow-lg"
+                    className="size-6 md:size-8 shrink-0 rounded-full overflow-hidden shadow-lg"
                     style={{ border: "2px solid #88BE00" }}
                   >
                     <img 
@@ -306,7 +306,7 @@ const TestimonialSection = () => {
         >
           <div 
             ref={modalRef}
-            className="relative w-full max-w-5xl mx-4 bg-black rounded-2xl overflow-hidden shadow-2xl"
+            className={`relative w-full mx-4 bg-black rounded-2xl overflow-hidden shadow-2xl ${selectedVideo.link ? "max-w-5xl" : "max-w-sm"}`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close button */}
@@ -348,7 +348,7 @@ const TestimonialSection = () => {
             </div>
 
             {/* Video container */}
-            <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+            <div className={`relative w-full max-h-[calc(100dvh-7rem)] ${selectedVideo.link ? "aspect-video" : "aspect-[9/16]"}`}>
               {selectedVideo.link ? (
                 <iframe
                   className="absolute top-0 left-0 w-full h-full"
