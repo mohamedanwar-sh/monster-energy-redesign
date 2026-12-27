@@ -309,6 +309,24 @@ test.describe("homepage smoke", () => {
         hasTouch: touch,
       });
 
+      test("hero cycles in both directions and opens the displayed can", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await waitForExperience(page);
+        const hero = page.getByTestId("hero-section");
+        const next = hero.getByRole("button", { name: "Next flavor" });
+        for (const name of flavors) {
+          await expect(hero.getByRole("link", { name: "View " + name + " in Choose Your Energy" })).toBeVisible();
+          if (touch) await next.tap();
+          else await next.press("Enter");
+        }
+        await expect(hero.locator(".hero-switch strong")).toContainText("Original");
+        await hero.getByRole("button", { name: "Previous flavor" }).click();
+        await expect(hero.locator(".hero-product img")).toHaveAttribute("src", "/images/ultra-paradise.webp");
+        await expect(hero.locator(".hero-composition")).toHaveCSS("animation-name", "none");
+        await hero.getByRole("link", { name: "View Ultra Paradise in Choose Your Energy" }).click();
+        await expectChoice(page, "Ultra Paradise");
+      });
+
       test("finder displays five cans and transfers the selected flavor", async ({ page }) => {
         await waitForExperience(page);
         const finder = page.locator("#finder");
@@ -328,14 +346,26 @@ test.describe("homepage smoke", () => {
         }
         await expect(finder.getByRole("status")).toContainText("Mango Loco");
         await expect(finder.locator(".match img")).toHaveAttribute("src", /pipeline-punch/);
-        const action = finder.getByRole("link", { name: "Select Mango Loco" });
+        const pipeline = finder.getByRole("button", { name: "Preview Pipeline Punch" });
+        await expect(finder.getByRole("button", { name: "Preview Original" })).toBeDisabled();
+        if (touch) await pipeline.tap();
+        else {
+          await page.keyboard.press("Tab");
+          await expect(finder.getByRole("button", { name: "Preview Mango Loco" })).toBeFocused();
+          await page.keyboard.press("Tab");
+          await expect(pipeline).toBeFocused();
+          await page.keyboard.press("Space");
+        }
+        await expect(pipeline).toHaveAttribute("aria-pressed", "true");
+        await expect(finder.getByRole("status")).toContainText("Passion fruit");
+        const action = finder.getByRole("link", { name: "Select Pipeline Punch" });
         if (touch) await action.tap();
         else {
           await page.keyboard.press("Tab");
           await expect(action).toBeFocused();
           await page.keyboard.press("Enter");
         }
-        await expectChoice(page, "Mango Loco");
+        await expectChoice(page, "Pipeline Punch");
         await expect(page.locator("#choose-energy")).toBeFocused();
       });
 
