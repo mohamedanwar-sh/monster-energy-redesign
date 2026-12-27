@@ -184,7 +184,7 @@ body::-webkit-scrollbar {
     @apply max-w-4xl lg:max-w-[min(57vw,48rem)];
 
     p {
-      @apply mb-4 text-sm font-black uppercase tracking-[0.22em];
+      @apply mb-4 w-fit bg-black/80 px-2 py-1 text-sm font-black uppercase tracking-[0.22em];
       color: var(--color-monster-green);
       font-family: "Barlow Condensed", sans-serif;
     }
@@ -318,7 +318,7 @@ body::-webkit-scrollbar {
     background-color: var(--color-black);
 
     .flavor-text-scroll {
-      @apply rotate-[-3deg] md:translate-y-5 absolute z-10;
+      @apply rotate-[-3deg] absolute z-10;
       border: 0.5vw solid var(--color-black);
     }
 
@@ -445,7 +445,7 @@ body::-webkit-scrollbar {
       @apply relative z-10 text-center xl:text-left;
 
       h2 {
-        @apply mt-4 text-5xl font-black uppercase leading-none text-white md:text-7xl xl:text-8xl;
+        @apply mt-4 text-5xl font-black uppercase leading-none text-white md:text-7xl xl:text-[min(6vw,6rem)];
         font-family: "Barlow Condensed", sans-serif;
 
         span {
@@ -482,7 +482,7 @@ body::-webkit-scrollbar {
       z-index: -1;
 
       @media (width >= 80rem) {
-        font-size: min(11vw, 10rem);
+        font-size: min(9.5vw, 9.5rem);
         max-width: 42vw;
       }
     }
@@ -916,7 +916,7 @@ body::-webkit-scrollbar {
       @apply flex w-max whitespace-nowrap;
       animation: marquee 26s linear infinite;
 
-      span { padding-right: 0.2em; }
+      > span { padding-right: 0.2em; }
     }
 
     &:has([aria-pressed="true"]) .band-track { animation-play-state: paused; }
@@ -927,7 +927,7 @@ body::-webkit-scrollbar {
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .band-track { animation: none; }
+      .band-track { animation: none; margin-inline: auto; font-size: min(9vw, 1em); }
       button { display: none; }
     }
   }
@@ -1303,13 +1303,14 @@ html.preloader-active body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.hero-actions a, .nav-choose, .choose-energy-option, .vd-card, .energy-band button):active {
+  :is(.hero-actions a, .nav-choose, .choose-energy-option, .vd-card, .energy-band button,
+      .message-next-link, .flavor-next-link, .choose-energy-next, .benefit-next-link, footer a.min-h-12):active {
     scale: 0.97;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :is(nav, a, button, .app-shell, .testimonial-play-overlay, .testimonial-play-icon) {
-    transition: none;
+    transition: none !important;
   }
 }

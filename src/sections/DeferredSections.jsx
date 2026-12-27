@@ -13,8 +13,9 @@ const EnergyBand = () => {
     <div className="energy-band">
       <div className="band-track" aria-hidden="true">
         {[0, 1].map((copy) => (
-          <span key={copy}>
-            Unleash the Beast ✦ Choose your energy ✦ Keep the energy moving ✦
+          <span key={copy} className={copy ? "motion-reduce:hidden" : undefined}>
+            Unleash the Beast
+            <span className="motion-reduce:hidden"> ✦ Choose your energy ✦ Keep the energy moving ✦</span>
           </span>
         ))}
       </div>

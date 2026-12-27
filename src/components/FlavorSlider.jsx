@@ -32,7 +32,7 @@ const FlavorSlider = ({ reduceMotion }) => {
           id: "flavor-scroll-tl",
           scrollTrigger: {
             trigger: section,
-            start: "2% top",
+            start: "top top",
             end: () => `+=${travel()}px`,
             scrub: motion.scrub,
             pin: true,
