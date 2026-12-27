@@ -18,7 +18,7 @@
   /* ── Original / Classic Line ─────────────────────────────── */
   --color-monster-green:        #7CB701;
   --color-monster-green-alt:    #88BE00;
-  --color-monster-gray:         #9B999B;
+  --color-monster-gray:         #C7C7C7;
 
   /* ── Ultra Series (zero-sugar, matte cans) ───────────────── */
   --color-ultra-white:          #e8e8e8;
@@ -74,6 +74,24 @@ body {
   scroll-behavior: smooth;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--color-monster-green-alt);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px black;
+}
+
+nav :focus-visible {
+  outline-offset: -4px;
+}
+
+nav:has(:focus-visible), nav:has([aria-controls="mobile-navigation"][aria-expanded="true"]) {
+  transform: none !important;
+}
+
+:is(a, button):active {
+  filter: brightness(0.82);
 }
 
 body::-webkit-scrollbar {
@@ -141,7 +159,7 @@ body::-webkit-scrollbar {
     }
 
     span {
-      @apply mt-5 block max-w-2xl text-base leading-[1.5] text-white/72 md:text-xl;
+      @apply mt-5 block max-w-2xl text-base leading-[1.5] text-white/90 md:text-xl;
       font-family: "Barlow", sans-serif;
     }
   }
@@ -175,7 +193,7 @@ body::-webkit-scrollbar {
   }
 
   .hero-scroll-cue {
-    @apply mt-2 inline-flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] text-white/58 transition-colors duration-200;
+    @apply mt-2 inline-flex min-h-11 items-center gap-3 text-sm font-black uppercase tracking-[0.2em] text-white/80 transition-colors duration-200;
     font-family: "Barlow Condensed", sans-serif;
 
     i {
@@ -226,7 +244,7 @@ body::-webkit-scrollbar {
     }
 
     .message-next-link {
-      @apply mt-6 inline-flex min-h-11 items-center justify-center border border-white/18 px-4 text-xs font-black uppercase tracking-[0.18em] text-white/68 transition-colors duration-200;
+      @apply mt-6 inline-flex min-h-11 items-center justify-center border border-white/18 px-4 text-sm font-black uppercase tracking-[0.12em] text-white/85 transition-colors duration-200;
       font-family: "Barlow Condensed", sans-serif;
 
       &:hover,
@@ -299,7 +317,7 @@ body::-webkit-scrollbar {
     }
 
     .flavor-next-link {
-      @apply absolute bottom-6 right-5 z-40 inline-flex min-h-11 items-center border border-white/18 bg-black/45 px-4 text-xs font-black uppercase tracking-[0.18em] text-white/70 transition-colors duration-200 md:right-10 xl:bottom-8;
+      @apply absolute bottom-6 right-5 z-40 inline-flex min-h-11 items-center border border-white/18 bg-black/45 px-4 text-sm font-black uppercase tracking-[0.12em] text-white/85 transition-colors duration-200 md:right-10 xl:bottom-8;
       font-family: "Barlow Condensed", sans-serif;
 
       &:hover,
@@ -417,7 +435,7 @@ body::-webkit-scrollbar {
       @apply mt-6;
 
       p {
-        @apply mt-2 max-w-md text-base leading-[1.35] text-white/70 md:text-lg;
+        @apply mt-2 max-w-md text-base leading-[1.5] text-white/85 md:text-lg;
         font-family: "Barlow", sans-serif;
       }
     }
@@ -444,7 +462,7 @@ body::-webkit-scrollbar {
     }
 
     .choose-energy-next {
-      @apply inline-flex min-h-11 w-fit items-center border border-white/18 px-4 text-xs font-black uppercase tracking-[0.18em] text-white/68 transition-colors duration-200;
+      @apply inline-flex min-h-11 w-fit items-center border border-white/18 px-4 text-sm font-black uppercase tracking-[0.12em] text-white/85 transition-colors duration-200;
       font-family: "Barlow Condensed", sans-serif;
 
       &:hover,
@@ -522,12 +540,13 @@ body::-webkit-scrollbar {
       }
 
       p {
-        @apply mt-2 max-w-xl text-sm leading-[1.35] text-white/58 md:text-base;
+        @apply mt-2 max-w-xl text-base leading-[1.5] text-white/80 md:text-base;
         font-family: "Barlow", sans-serif;
       }
     }
 
     .energy-profile-value {
+      font-variant-numeric: tabular-nums;
       @apply min-w-16 text-right text-3xl font-black leading-none md:text-5xl;
       color: var(--profile-accent);
       text-shadow: 0 0 22px color-mix(in srgb, var(--profile-accent) 58%, transparent);
@@ -613,12 +632,12 @@ body::-webkit-scrollbar {
     }
 
     .benefit-copy > p:not(.benefit-kicker) {
-      @apply mt-6 max-w-2xl text-base leading-[1.55] text-white/68 md:text-xl;
+      @apply mt-6 max-w-2xl text-base leading-[1.55] text-white/85 md:text-xl;
       font-family: "Barlow", sans-serif;
     }
 
     .benefit-next-link {
-      @apply mt-6 inline-flex min-h-11 items-center border border-white/18 px-4 text-xs font-black uppercase tracking-[0.18em] text-white/68 transition-colors duration-200;
+      @apply mt-6 inline-flex min-h-11 items-center border border-white/18 px-4 text-sm font-black uppercase tracking-[0.12em] text-white/85 transition-colors duration-200;
       font-family: "Barlow Condensed", sans-serif;
 
       &:hover,
@@ -716,7 +735,7 @@ body::-webkit-scrollbar {
     }
 
     .benefit-card-top strong {
-      @apply text-right text-xs font-black uppercase tracking-[0.18em] text-white/45;
+      @apply text-right text-sm font-black uppercase tracking-[0.12em] text-white/80;
       font-family: "Barlow Condensed", sans-serif;
     }
 
@@ -726,7 +745,7 @@ body::-webkit-scrollbar {
     }
 
     .benefit-card p {
-      @apply mt-4 text-sm leading-[1.45] text-white/64 md:text-base;
+      @apply mt-4 text-base leading-[1.5] text-white/80 md:text-base;
       font-family: "Barlow", sans-serif;
     }
 
@@ -784,7 +803,7 @@ body::-webkit-scrollbar {
     }
 
     .testimonial-helper {
-      @apply pointer-events-none absolute left-5 right-5 top-6 z-20 mx-auto max-w-md border border-white/12 bg-black/45 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.18em] text-white/70 md:left-auto md:right-10 md:top-auto md:bottom-10 md:mx-0 md:text-right;
+      @apply pointer-events-none absolute left-5 right-5 top-6 z-20 mx-auto max-w-md border border-white/12 bg-black/45 px-4 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-white/85 md:left-auto md:right-10 md:top-auto md:bottom-10 md:mx-0 md:text-right;
       font-family: "Barlow Condensed", sans-serif;
     }
 

@@ -97,7 +97,7 @@ const NavBar = () => {
     { label: "Reign", href: "https://www.reignbodyfuel.com/" },
   ];
 
-  const iconClass = "flex items-center justify-center p-[0.35rem] bg-transparent border-none cursor-pointer text-[#888888] transition-colors duration-200 hover:text-[#7CB701]";
+  const iconClass = "flex items-center justify-center size-11 bg-transparent border-none cursor-pointer text-monster-gray transition-colors duration-200 hover:text-[#7CB701]";
 
   return (
     <nav
@@ -113,7 +113,7 @@ const NavBar = () => {
       <div className="hidden lg:flex items-center justify-between max-w-256.5 mx-auto px-6 h-20">
 
         {/* Desktop logo */}
-        <a href="/" className="shrink-0">
+        <a href="/" className="flex min-h-11 items-center shrink-0">
           <img
             src="/images/monster-energy-logo.webp"
             alt="Monster Energy"
@@ -149,7 +149,7 @@ const NavBar = () => {
                 onClick={link.hasDropdown ? () => setDesktopOpen(true) : undefined}
                 className="
                 relative flex items-center gap-1 px-4 h-full
-                text-white text-[0.75rem] font-bold tracking-[0.08em] uppercase
+                text-white text-sm font-bold tracking-[0.08em] uppercase
                 bg-transparent border-none cursor-pointer whitespace-nowrap
                 transition-colors duration-200 hover:text-monster-green
                 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0
@@ -177,8 +177,8 @@ const NavBar = () => {
                 ">
 	                  {energyDropdownItems.map((item) => (
 	                    <a key={item.label} href={item.href} onClick={() => handleFlavorLink(item.flavor)} className="
-	                      block px-4 py-[0.6rem]
-	                      text-[#888888] text-[0.72rem] font-semibold tracking-[0.06em] uppercase
+	                      flex min-h-11 items-center px-4 py-2
+	                      text-monster-gray text-sm font-semibold tracking-[0.06em] uppercase
 	                      no-underline transition-colors duration-150
 	                      hover:text-monster-green hover:bg-monster-green/6
 	                    ">
@@ -210,7 +210,7 @@ const NavBar = () => {
           aria-controls="mobile-navigation"
           data-testid="mobile-menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="flex flex-col justify-center gap-1.25 bg-transparent border-none cursor-pointer p-[0.4rem]"
+          className="flex size-11 flex-col items-center justify-center gap-1.25 bg-transparent border-none cursor-pointer p-[0.4rem]"
         >
           <span className={`block w-5.5 h-0.5 bg-white rounded-sm transition-transform duration-300 ${menuOpen ? "translate-y-1.75 rotate-45" : ""}`} />
           <span className={`block w-5.5 h-0.5 bg-white rounded-sm transition-opacity duration-300 ${menuOpen ? "opacity-0" : ""}`} />
@@ -218,7 +218,7 @@ const NavBar = () => {
         </button>
 
         {/* Mobile logo */}
-        <a href="/" className="absolute left-1/2 -translate-x-1/2">
+        <a href="/" className="grid size-11 place-items-center absolute left-1/2 -translate-x-1/2">
           <img
             src="/images/monster-claw-mark.webp"
             alt="Monster Energy"
@@ -251,7 +251,7 @@ const NavBar = () => {
                 className="
                 flex justify-between items-center w-full text-left
                 px-6 py-3 bg-transparent border-none cursor-pointer
-                text-white text-[0.85rem] font-bold tracking-[0.08em] uppercase
+                text-white text-base font-bold tracking-[0.08em] uppercase
                 transition-colors duration-200 hover:text-monster-green
               "
             >
@@ -272,8 +272,8 @@ const NavBar = () => {
               <div className="flex flex-col ml-6 border-l-2 border-monster-green bg-main-bg">
 	                {energyDropdownItems.map((item) => (
 	                  <a key={item.label} href={item.href} onClick={() => handleFlavorLink(item.flavor)} className="
-	                    px-4 py-[0.6rem]
-	                    text-[#888888] text-[0.78rem] font-semibold tracking-[0.06em] uppercase
+	                    flex min-h-11 items-center px-4 py-2
+	                    text-monster-gray text-sm font-semibold tracking-[0.06em] uppercase
 	                    no-underline transition-colors duration-150 hover:text-monster-green
 	                  ">
 	                    {item.label}

@@ -61,10 +61,10 @@ const Footer = () => {
       </div>
 
       {/* Main Footer Content */}
-      <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+      <div className="max-w-[1400px] mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
         
         {/* Logo + Social */}
-        <div className="flex flex-col items-start gap-8">
+        <div className="col-span-full lg:col-span-1 flex flex-col items-start gap-6">
           <img 
             src="/images/monster-energy-logo.webp" 
             alt="Monster Energy" 
@@ -81,7 +81,7 @@ const Footer = () => {
 	                aria-label={social.name}
                   target="_blank"
                   rel="noreferrer"
-	                className="w-11 h-11 flex items-center justify-center rounded-full border border-[#333] text-white hover:border-monster-green hover:text-monster-green transition-all duration-200"
+	                className="w-11 h-11 flex items-center justify-center rounded-full border border-[#333] text-white hover:border-monster-green hover:text-monster-green transition-colors duration-200"
 	              >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                   <path d={social.path} />
@@ -92,13 +92,13 @@ const Footer = () => {
         </div>
 
         {/* Company Links */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col">
           <h2 className="text-lg font-semibold tracking-wide mb-2">Company</h2>
           {companyLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="text-[#888] text-sm hover:text-monster-green transition-colors duration-200"
+              className="inline-flex min-h-11 items-center text-monster-gray text-base hover:text-monster-green transition-colors duration-200"
             >
               {link.label}
             </a>
@@ -106,13 +106,13 @@ const Footer = () => {
         </div>
 
         {/* Support Links */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col">
           <h2 className="text-lg font-semibold tracking-wide mb-2">Support</h2>
           {supportLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="text-[#888] text-sm hover:text-monster-green transition-colors duration-200"
+              className="inline-flex min-h-11 items-center text-monster-gray text-base hover:text-monster-green transition-colors duration-200"
             >
               {link.label}
             </a>
@@ -120,13 +120,13 @@ const Footer = () => {
         </div>
 
         {/* Explore Links */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col">
           <h2 className="text-lg font-semibold tracking-wide mb-2">Explore</h2>
           {exploreLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="text-[#888] text-sm hover:text-monster-green transition-colors duration-200"
+              className="inline-flex min-h-11 items-center text-monster-gray text-base hover:text-monster-green transition-colors duration-200"
             >
               {link.label}
             </a>
@@ -135,7 +135,7 @@ const Footer = () => {
       </div>
 
       {/* Copyright Bar */}
-      <div className="max-w-350 mx-auto mt-16 pt-6 border-t border-[#1e1e1e] flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6 text-[#777] text-xs">
+      <div className="max-w-350 mx-auto mt-16 pt-6 border-t border-[#1e1e1e] flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-monster-gray text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
 
         <span>All Rights Reserved</span>
         <span>
