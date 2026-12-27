@@ -78,8 +78,30 @@ test.describe("homepage smoke", () => {
   test("energy dropdown opens with the keyboard", async ({ page }) => {
     await waitForExperience(page);
 
-    await page.getByRole("button", { name: "ENERGY DRINKS" }).focus();
+    const trigger = page.getByRole("button", { name: "ENERGY DRINKS" });
+    await trigger.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Original Monster" })).toBeFocused();
     await expect(page.getByRole("link", { name: "Monster Ultra" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("nav ul a").first()).toBeHidden();
+  });
+
+  test("landscape menu can scroll to the last link", async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 });
+    await waitForExperience(page);
+    const toggle = page.getByTestId("mobile-menu-toggle");
+    await toggle.click();
+    const menu = page.getByTestId("mobile-navigation");
+    await menu.getByRole("button", { name: "ENERGY DRINKS" }).click();
+    const events = menu.getByRole("link", { name: "EVENTS" });
+    await events.scrollIntoViewIfNeeded();
+    await expect(events).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await expect(menu).toBeHidden();
   });
 
   test("mobile flavor link closes the menu and selects the flavor", async ({ page }) => {

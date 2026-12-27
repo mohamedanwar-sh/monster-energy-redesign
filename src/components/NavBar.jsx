@@ -19,6 +19,7 @@ const NavItem = ({ href, children, ...props }) =>
 const NavBar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(false);
   const navRef = useRef(null);
   const menuToggleRef = useRef(null);
 
@@ -38,6 +39,7 @@ const NavBar = () => {
 
   const handleFlavorLink = (flavor) => {
     setMenuOpen(false);
+    setDesktopOpen(false);
     if (flavor) {
       window.dispatchEvent(new CustomEvent("select-flavor", { detail: flavor }));
     }
@@ -124,8 +126,28 @@ const NavBar = () => {
         {/* Nav links */}
         <ul className="flex items-center h-20 list-none m-0 p-0">
           {navLinks.map((link) => (
-            <li key={link.label} className="relative h-full flex items-center group">
-              <NavItem href={link.href} className="
+            <li
+              key={link.label}
+              className="relative h-full flex items-center"
+              onMouseEnter={() => setDesktopOpen(!!link.hasDropdown)}
+              onMouseLeave={(event) => {
+                if (!event.currentTarget.contains(document.activeElement)) setDesktopOpen(false);
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setDesktopOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape" || !link.hasDropdown) return;
+                event.currentTarget.querySelector("button").focus();
+                setDesktopOpen(false);
+              }}
+            >
+              <NavItem
+                href={link.href}
+                aria-expanded={link.hasDropdown ? desktopOpen : undefined}
+                onFocus={link.hasDropdown ? () => setDesktopOpen(true) : undefined}
+                onClick={link.hasDropdown ? () => setDesktopOpen(true) : undefined}
+                className="
                 relative flex items-center gap-1 px-4 h-full
                 text-white text-[0.75rem] font-bold tracking-[0.08em] uppercase
                 bg-transparent border-none cursor-pointer whitespace-nowrap
@@ -139,7 +161,7 @@ const NavBar = () => {
                 {link.label}
                 {link.hasDropdown && (
                   <svg
-                    className="w-2 h-2 fill-none stroke-current stroke-2 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
+                    className={`w-2 h-2 fill-none stroke-current stroke-2 transition-transform duration-200 ${desktopOpen ? "rotate-180" : ""}`}
                     strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"
                   >
                     <polyline points="6 9 12 15 18 9" />
@@ -148,13 +170,9 @@ const NavBar = () => {
               </NavItem>
 
               {link.hasDropdown && (
-                <div className="
+                <div hidden={!desktopOpen} className="
                   absolute top-full left-0 min-w-45
                   bg-reserve-bg border border-[#1e1e1e] border-t-2 border-t-monster-green
-                  opacity-0 invisible -translate-y-1
-                  transition-all duration-200
-                  group-hover:opacity-100 group-hover:visible group-hover:translate-y-0
-                  group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0
                   z-100
                 ">
 	                  {energyDropdownItems.map((item) => (
@@ -222,7 +240,7 @@ const NavBar = () => {
       <div
         id="mobile-navigation"
         data-testid="mobile-navigation"
-        className={`lg:hidden flex-col bg-reserve-bg border-t border-[#1e1e1e] py-2 ${menuOpen ? "flex" : "hidden"}`}
+        className={`lg:hidden max-h-[calc(100dvh-3.5rem-1px)] overflow-y-auto overscroll-contain flex-col bg-reserve-bg border-t border-[#1e1e1e] py-2 ${menuOpen ? "flex" : "hidden"}`}
       >
         {navLinks.map((link) => (
           <div key={link.label}>
