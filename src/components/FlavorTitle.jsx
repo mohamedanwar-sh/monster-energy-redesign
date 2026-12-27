@@ -1,3 +1,4 @@
+import { flavorlists } from "../constants";
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -55,7 +56,7 @@ const FlavorTitle = ({ reduceMotion }) => {
     <div ref={titleRef} className="general-title col-center h-full 2xl:gap-52 xl:gap-40 gap-16 bg-black">
       {/* First text - White */}
       <div className="overflow-hidden 2xl:py-0 py-3 first-text-split">
-        <h2 className="text-white">Explore 3</h2>
+        <h2 className="text-white">Explore {flavorlists.length}</h2>
       </div>
       
       {/* Middle highlighted text - Monster Energy Green with Black text */}

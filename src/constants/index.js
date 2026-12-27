@@ -1,6 +1,7 @@
 const flavorlists = [
   {
     name: "Original",
+    navLabel: "Original Monster",
     bg: "24-optimized.webp",
     drink: "original-classic.webp",
     accent: "var(--color-monster-green)",
@@ -12,6 +13,7 @@ const flavorlists = [
   {
     
     name: "Zero Ultra",
+    navLabel: "Monster Ultra",
     bg: "34343-optimized.webp",
     drink: "zero-ultra-silver.webp",
     elements: "ultra-white-elements-optimized.webp",
@@ -23,6 +25,7 @@ const flavorlists = [
   },
   {
     name: "Mango Loco",
+    navLabel: "Monster Juice",
     bg: "tecmango-optimized.webp",
     drink: "mango-loco.webp",
     elements: "mango-elements-optimized.webp",
@@ -31,6 +34,26 @@ const flavorlists = [
     notes: ["Mango punch", "Juiced body", "Tropical snap"],
     bestFor: "Hot afternoons, pre-game energy, and a louder flavor mood.",
     rotation: "rotate-[-1deg]",
+  },
+  {
+    name: "Pipeline Punch",
+    bg: "pipeline-fruit.webp",
+    drink: "pipeline-punch.webp",
+    accent: "var(--color-juice-pipeline)",
+    glowColor: "#e87898",
+    notes: ["Passion fruit", "Orange", "Guava"],
+    bestFor: "When you’re in the mood for a tropical fruit mix.",
+    rotation: "rotate-[2deg]",
+  },
+  {
+    name: "Ultra Paradise",
+    bg: "paradise-fruit.webp",
+    drink: "ultra-paradise.webp",
+    accent: "var(--color-ultra-paradise)",
+    glowColor: "#4cba5e",
+    notes: ["Kiwi", "Lime", "Hint of cucumber", "Zero sugar"],
+    bestFor: "Kiwi and lime days, with a hint of cucumber and zero sugar.",
+    rotation: "rotate-[-2deg]",
   },
 ];
 

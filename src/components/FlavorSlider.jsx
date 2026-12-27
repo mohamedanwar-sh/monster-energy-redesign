@@ -22,8 +22,9 @@ const FlavorSlider = ({ reduceMotion }) => {
       const firstTitle = section.querySelector(".first-text-split");
       const flavorBand = section.querySelector(".flavor-text-scroll");
       const secondTitle = section.querySelector(".second-text-split");
-      // Include the title column and leave a gutter around the last can.
-      const travel = () => slider.offsetLeft + slider.scrollWidth - window.innerWidth * 0.94;
+      // Measure through the final card, excluding any overflow from animated artwork.
+      const lastCard = slider.querySelector(".flavor-card:last-child");
+      const travel = () => lastCard.offsetLeft + lastCard.offsetWidth - section.clientWidth * 0.94;
       let horizontalTl;
 
       // Desktop horizontal pin.
@@ -171,7 +172,7 @@ const FlavorSlider = ({ reduceMotion }) => {
             className="flavor-card"
           >
             <div className={`flavor-art ${flavor.rotation}`}>
-              {/* bg svg — animated: float up + fade in */}
+              {/* Backdrop — animated: float up + fade in */}
               {flavor.bg && (
                 <img
                   src={`/images/${flavor.bg}`}

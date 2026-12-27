@@ -1,3 +1,4 @@
+import { flavorlists } from "../constants";
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 
@@ -95,9 +96,11 @@ const NavBar = () => {
   ];
 
   const energyDropdownItems = [
-    { label: "Original Monster", href: "#choose-energy", flavor: "Original" },
-    { label: "Monster Ultra", href: "#choose-energy", flavor: "Zero Ultra" },
-    { label: "Monster Juice", href: "#choose-energy", flavor: "Mango Loco" },
+    ...flavorlists.map(({ name, navLabel }) => ({
+      label: navLabel ?? name,
+      href: "#choose-energy",
+      flavor: name,
+    })),
     { label: "Java Monster", href: "https://www.monsterenergy.com/en-us/energy-drinks/" },
     { label: "Monster Hydro", href: "https://www.monsterenergy.com/en-us/energy-drinks/" },
     { label: "Reign", href: "https://www.reignbodyfuel.com/" },
@@ -177,7 +180,7 @@ const NavBar = () => {
 
               {link.hasDropdown && (
                 <div hidden={!desktopOpen} className="
-                  absolute top-full left-0 min-w-45
+                  absolute top-full left-0 min-w-45 max-h-[calc(100dvh-5rem)] overflow-y-auto
                   bg-reserve-bg border border-[#1e1e1e] border-t-2 border-t-monster-green
                   z-100
                 ">
