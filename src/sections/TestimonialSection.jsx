@@ -23,6 +23,7 @@ const TestimonialSection = () => {
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [shouldLoadPreviewVideos, setShouldLoadPreviewVideos] = useState(false);
+  const canHover = useMediaQuery({ query: "(hover: hover) and (pointer: fine)" });
   const isDesktop = useMediaQuery({ query: "(min-width: 1280px)" });
   const modalTitleId = "testimonial-modal-title";
   const modalDescriptionId = "testimonial-modal-description";
@@ -55,18 +56,18 @@ const TestimonialSection = () => {
       });
 
       tl.to(titleOne, {
-        xPercent: isDesktop ? 42 : 8,
+        xPercent: isDesktop ? 5 : 3,
         opacity: 0.88,
         ease: motion.ease.scrollScrub,
       })
         .to(
           titleTwo,
-          { xPercent: isDesktop ? 16 : 4, opacity: 0.92, ease: motion.ease.scrollScrub },
+          { xPercent: isDesktop ? 0 : 2, opacity: 0.92, ease: motion.ease.scrollScrub },
           "<"
         )
         .to(
           titleThree,
-          { xPercent: isDesktop ? -32 : -7, opacity: 0.88, ease: motion.ease.scrollScrub },
+          { xPercent: isDesktop ? -5 : -3, opacity: 0.88, ease: motion.ease.scrollScrub },
           "<"
         );
 
@@ -85,7 +86,7 @@ const TestimonialSection = () => {
           scrollTrigger: {
             trigger: pinBox,
             start: "top 75%",
-            toggleActions: "play none none reverse",
+            toggleActions: "play none none none",
           },
         });
         return;
@@ -94,8 +95,8 @@ const TestimonialSection = () => {
       const pinTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "10% top",
-          end: "165% top",
+          start: "top top",
+          end: "+=75%",
           scrub: motion.scrub,
           pin: true,
           anticipatePin: 1,
@@ -103,14 +104,14 @@ const TestimonialSection = () => {
       });
 
       pinTl.fromTo(videoCards, {
-        yPercent: 55,
-        autoAlpha: 0,
+        yPercent: 12,
+        autoAlpha: 1,
         scale: 0.92,
       }, {
         yPercent: 0,
         autoAlpha: 1,
         scale: 1,
-        stagger: 0.2,
+        stagger: 0.08,
         ease: motion.ease.scrollScrub,
       });
     },
@@ -273,7 +274,9 @@ const TestimonialSection = () => {
         </h2>
 
         <p className="testimonial-helper">
-          Hover to preview. Click a creator to watch the full review.
+          {canHover
+            ? "Hover to preview. Click a creator to watch the full review."
+            : "Tap a creator to watch the full review."}
         </p>
 
         <div className="pin-box">
@@ -281,10 +284,10 @@ const TestimonialSection = () => {
             <button
               key={index}
               type="button"
-              className={`vd-card ${card.translation || ''} ${card.rotation || ''}`}
-              onMouseEnter={() => handlePlay(index)}
+              className="vd-card"
+              onMouseEnter={() => canHover && handlePlay(index)}
               onMouseLeave={() => handlePause(index)}
-              onFocus={() => handlePlay(index)}
+              onFocus={() => canHover && handlePlay(index)}
               onBlur={() => handlePause(index)}
               onClick={(event) => handleClick(card.link, card.name, event.currentTarget)}
               aria-label={`Open ${card.name.trim()}'s Monster review`}
@@ -309,10 +312,10 @@ const TestimonialSection = () => {
               
               {/* Profile Image + Name - Bottom Left */}
               {card.img && (
-                <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
+                <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 bg-linear-to-t from-black via-black/75 to-transparent px-3 pb-3 pt-8">
                   {/* Circular profile image with #88BE00 border ring */}
                   <div 
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden shadow-lg"
+                    className="size-8 shrink-0 rounded-full overflow-hidden shadow-lg"
                     style={{ border: "2px solid #88BE00" }}
                   >
                     <img 
@@ -333,7 +336,7 @@ const TestimonialSection = () => {
 
               {/* Play Overlay Indicator */}
               {card.link && (
-                <div className="testimonial-play-overlay absolute inset-0 bg-black/0 transition-all duration-200 flex items-center justify-center">
+                <div className="testimonial-play-overlay absolute inset-0 bg-black/0 transition-colors duration-200 flex items-center justify-center">
                   <div className="testimonial-play-icon transition-opacity duration-200 transform">
                     <svg 
                       className="w-12 h-12 text-white" 
@@ -373,7 +376,7 @@ const TestimonialSection = () => {
               type="button"
               aria-label="Close review video"
               data-testid="testimonial-modal-close"
-              className="absolute top-4 right-4 z-10 w-10 h-10 bg-black/50 hover:bg-black/80 rounded-full flex items-center justify-center transition-all duration-300 text-white"
+              className="absolute top-4 right-4 z-10 size-11 bg-black/80 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-300 text-white"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
