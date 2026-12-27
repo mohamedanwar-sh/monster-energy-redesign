@@ -155,6 +155,7 @@ test.describe("homepage smoke", () => {
       await page.keyboard.press("Tab");
       const link = page.getByRole("link", { name: "Choose " + name, exact: true });
       await expect(link).toBeFocused();
+      await expect(link.locator(".flavor-action")).toHaveCSS("color", "rgb(0, 0, 0)");
       await expect(link).toBeInViewport({ ratio: 0.99 });
     }
     await page.keyboard.press("Enter");
@@ -175,6 +176,23 @@ test.describe("homepage smoke", () => {
     await expectChoice(page, "Original");
   });
 
+  test("desktop hover highlights the can and action without moving the card", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await waitForExperience(page);
+    const card = page.locator(".flavor-card").last();
+    await page.locator(".pin-spacer:has(> #flavors)").evaluate((pin) => {
+      window.scrollTo({ top: pin.getBoundingClientRect().bottom + scrollY - innerHeight - 1, behavior: "instant" });
+    });
+    await expect(card).toBeInViewport({ ratio: 0.99 });
+    await expect(card.getByText("Choose flavor")).toBeVisible();
+    await expect(card.getByText("Tap to choose")).toBeHidden();
+    await card.hover();
+    await expect(card.locator(".drinks")).toHaveCSS("scale", "1.055");
+    await expect(card.locator(".flavor-action")).toHaveCSS("background-color", "rgb(76, 186, 94)");
+    await page.mouse.move(0, 0);
+    await expect(card.locator(".drinks")).toHaveCSS("scale", "none");
+  });
+
   test.describe("touch flavor cards", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
     test("tapping each flavor selects it with reduced motion", async ({ page }) => {
@@ -182,7 +200,9 @@ test.describe("homepage smoke", () => {
       await waitForExperience(page);
       for (const name of flavors) {
         const link = page.getByRole("link", { name: "Choose " + name, exact: true });
-        await link.locator(".flavor-notes").tap();
+        await expect(link.getByText("Tap to choose")).toBeVisible();
+        await expect(link.getByText("Choose flavor")).toBeHidden();
+        await link.getByText("Tap to choose").tap();
         await expectChoice(page, name);
       }
     });

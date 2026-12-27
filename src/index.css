@@ -344,19 +344,50 @@ body::-webkit-scrollbar {
         .flavor-card {
           @apply block flex-none cursor-pointer text-center;
 
-          &:is(:hover, :focus-visible) h3 {
-            text-decoration: underline;
-            text-decoration-thickness: 0.05em;
-            text-underline-offset: 0.08em;
+          width: min(92vw, 38rem);
+          padding-bottom: 1.5rem;
+
+          h3 { color: var(--flavor-accent); }
+
+          .flavor-action {
+            @apply mt-4 inline-flex min-h-11 items-center gap-3 border px-5 text-sm font-black uppercase tracking-widest;
+            border-color: var(--flavor-accent);
+            color: var(--flavor-accent);
+
+            .tap-label { display: none; }
+
+            @media (hover: none), (pointer: coarse), (width < 48rem) {
+              .tap-label { display: inline; }
+              .desktop-label { display: none; }
+            }
           }
 
           &:focus-visible {
-            outline: 3px solid var(--color-monster-green-alt);
+            outline: 3px solid var(--flavor-accent);
             outline-offset: 4px;
           }
 
-          width: min(92vw, 38rem);
-          padding-bottom: 1.5rem;
+          &:is(:hover, :focus-visible, :active) {
+            .flavor-action {
+              color: black;
+              background-color: var(--flavor-accent);
+            }
+
+            .drinks {
+              filter: drop-shadow(0 0 1.6rem color-mix(in srgb, var(--flavor-accent) 65%, transparent));
+            }
+          }
+
+          @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+            .drinks { transition: scale 240ms ease-out, translate 240ms ease-out, filter 200ms; }
+            .flavor-action { transition: color 160ms, background-color 160ms; }
+            .flavor-action svg { transition: translate 180ms ease-out; }
+
+            &:is(:hover, :focus-visible) {
+              .drinks { scale: 1.055; translate: 0 -3%; }
+              .flavor-action svg { translate: 4px 0; }
+            }
+          }
 
           @media (width >= 80rem) and (prefers-reduced-motion: no-preference) {
             width: 50vw;
@@ -369,7 +400,7 @@ body::-webkit-scrollbar {
           height: min(78vw, 45dvh, 26rem);
 
           @media (width >= 80rem) {
-            height: min(52dvh, 36rem);
+            height: min(50dvh, 36rem, max(12rem, 100dvh - 22rem));
           }
 
           img {

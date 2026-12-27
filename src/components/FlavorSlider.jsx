@@ -186,6 +186,7 @@ const FlavorSlider = ({ reduceMotion }) => {
           <a
             key={flavor.name}
             className="flavor-card"
+            style={{ "--flavor-accent": flavor.accent }}
             href="#choose-energy"
             aria-label={`Choose ${flavor.name}`}
             onClick={() => selectFlavor(flavor.name)}
@@ -208,7 +209,7 @@ const FlavorSlider = ({ reduceMotion }) => {
                 />
               )}
 
-              {/* drink can — static, always visible */}
+              {/* Product image */}
               <img
                 src={`/images/${flavor.drink}`}
                 alt={flavor.name}
@@ -229,10 +230,17 @@ const FlavorSlider = ({ reduceMotion }) => {
                 />
               )}
             </div>
-            <h3 style={{ color: flavor.accent }}>{flavor.name}</h3>
+            <h3>{flavor.name}</h3>
             <ul className="flavor-notes">
               {flavor.notes.map((note) => <li key={note}>{note}</li>)}
             </ul>
+            <span className="flavor-action" aria-hidden="true">
+              <span className="tap-label">Tap to choose</span>
+              <span className="desktop-label">Choose flavor</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 12h17m-7-7 7 7-7 7" />
+              </svg>
+            </span>
           </a>
         ))}
       </div>
