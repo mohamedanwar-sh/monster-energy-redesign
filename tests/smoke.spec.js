@@ -142,4 +142,41 @@ test.describe("homepage smoke", () => {
     await card.scrollIntoViewIfNeeded();
     await expect(card).toBeInViewport({ ratio: 0.99 });
   });
+
+  for (const width of [390, 768, 1440]) {
+    test.describe(`story and reviews at ${width}px`, () => {
+      const touch = width < 1000;
+      test.use({
+        viewport: { width, height: width === 768 ? 1024 : touch ? 844 : 900 },
+        hasTouch: touch,
+      });
+
+      test("headline bands are separate and every creator is reachable", async ({ page }) => {
+        await waitForExperience(page);
+        const helper = page.locator(".testimonial-helper");
+        await expect(helper).toContainText(touch ? "Tap" : "Hover");
+        await page.evaluate(() => document.fonts.ready);
+        const [first, band, last] = await page.locator(".msg-wrapper > *").evaluateAll(
+          (nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()),
+        );
+        expect(first.bottom).toBeLessThan(band.top);
+        expect(band.bottom).toBeLessThan(last.top);
+        expect(band.left).toBeGreaterThanOrEqual(0);
+        expect(band.right).toBeLessThanOrEqual(width);
+        await helper.scrollIntoViewIfNeeded();
+        const cards = page.locator(".vd-card");
+        await expect(cards).toHaveCount(7);
+        for (const card of await cards.all()) {
+          await card.click({ trial: true });
+        }
+        if (touch) {
+          await expect(cards.first().locator(".testimonial-play-icon")).toHaveCSS("opacity", "1");
+          await cards.first().tap();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(cards.first()).toBeFocused();
+        }
+      });
+    });
+  }
 });
