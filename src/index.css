@@ -1038,37 +1038,7 @@ body::-webkit-scrollbar {
     }
   }
 
-  /* Footer */
-  .footer-section {
-    @apply 2xl:min-h-dvh overflow-hidden relative;
-    background-color: var(--color-black);
 
-    .social-btn {
-      @apply md:size-[5vw] size-14 md:p-0 p-3 flex justify-center items-center
-             rounded-full transition-colors cursor-pointer;
-      border: 1px solid rgba(124, 183, 1, 0.25);
-
-      &:hover {
-        background-color: rgba(124, 183, 1, 0.12);
-        border-color: var(--color-monster-green);
-      }
-    }
-
-    input {
-      @apply 2xl:text-4xl text-3xl placeholder:font-bold placeholder:tracking-tighter;
-      font-family: "Barlow Condensed", sans-serif;
-      color: var(--color-white);
-    }
-
-    .copyright-box {
-      @apply 2xl:absolute w-full md:px-10 px-5 py-7 bottom-0 md:text-lg
-             flex gap-7 md:flex-row flex-col-reverse md:justify-between justify-center items-center;
-      font-family: "Barlow", sans-serif;
-      color: rgba(155, 153, 155, 0.5);
-
-      p { @apply text-center; }
-    }
-  }
 }
 
 /* ─────────────────────────────────────────────────────────────

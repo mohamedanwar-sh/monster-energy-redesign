@@ -15,9 +15,9 @@ gsap.registerPlugin(ScrollTrigger);
 // Critical Assets
 // ============================
 const criticalAssets = [
-  { type: "image", src: "/images/monster-energy-logo.webp" },
-  { type: "image", src: "/images/monster-claw-mark.webp" },
-  { type: "image", src: "/images/texture.webp" },
+  "/images/monster-energy-logo.webp",
+  "/images/monster-claw-mark.webp",
+  "/images/texture.webp",
 ];
 
 // ============================
@@ -46,49 +46,8 @@ const waitForImage = (src) =>
     img.src = src;
   });
 
-const waitForVideo = (src) =>
-  new Promise((resolve) => {
-    const video = document.createElement("video");
-
-    let finished = false;
-
-    const complete = () => {
-      if (finished) return;
-
-      finished = true;
-      clearTimeout(timeout);
-
-      video.removeAttribute("src");
-      video.load();
-
-      resolve();
-    };
-
-    const timeout = setTimeout(complete, 4500);
-
-    video.preload = "auto";
-    video.muted = true;
-    video.playsInline = true;
-
-    video.addEventListener("loadeddata", complete, { once: true });
-    video.addEventListener("canplaythrough", complete, { once: true });
-    video.addEventListener("error", complete, { once: true });
-
-    video.src = src;
-    video.load();
-  });
-
 const preloadCriticalAssets = () =>
-  Promise.all(
-    criticalAssets.map((asset) =>
-      withTimeout(
-        asset.type === "video"
-          ? waitForVideo(asset.src)
-          : waitForImage(asset.src),
-        5000
-      )
-    )
-  );
+  Promise.all(criticalAssets.map(src => withTimeout(waitForImage(src), 5000)));
 
 const resetWindowScroll = () => {
   const root = document.documentElement;
