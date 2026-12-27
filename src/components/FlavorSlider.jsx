@@ -40,14 +40,10 @@ const FlavorSlider = ({ reduceMotion }) => {
             invalidateOnRefresh: true,
           },
         });
-        horizontalTl.to(section, {
+        horizontalTl.to(section.querySelector(".flavor-track"), {
           x: () => -travel(),
           ease: motion.ease.scrollScrub,
         });
-        horizontalTl.to(section.querySelector(".flavor-next-link"), {
-          x: travel,
-          ease: motion.ease.scrollScrub,
-        }, 0);
       }
 
       if (!isStacked && firstTitle && flavorBand && secondTitle) {
@@ -172,43 +168,46 @@ const FlavorSlider = ({ reduceMotion }) => {
         {flavorlists.map((flavor) => (
           <div
             key={flavor.name}
-            className={`flavor-card relative z-30 w-[min(22rem,calc(100vw-2rem))] flex-none xl:w-[50vw] xl:h-[70vh] md:w-[90vw] md:h-[50vh] h-80 ${flavor.rotation}`}
+            className="flavor-card"
           >
-            {/* bg svg — animated: float up + fade in */}
-            {flavor.bg && (
+            <div className={`flavor-art ${flavor.rotation}`}>
+              {/* bg svg — animated: float up + fade in */}
+              {flavor.bg && (
+                <img
+                  src={`/images/${flavor.bg}`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="flavor-bg absolute bottom-0 w-full max-w-full object-contain"
+                  style={{ opacity: reduceMotion ? 1 : 0 }}
+                />
+              )}
+
+              {/* drink can — static, always visible */}
               <img
-                src={`/images/${flavor.bg}`}
-                alt=""
+                src={`/images/${flavor.drink}`}
+                alt={flavor.name}
                 loading="lazy"
                 decoding="async"
-                className="flavor-bg absolute bottom-0 w-full max-w-full object-contain"
-                style={{ opacity: reduceMotion ? 1 : 0 }}
+                className="drinks"
               />
-            )}
 
-            {/* drink can — static, always visible */}
-            <img
-              src={`/images/${flavor.drink}`}
-              alt={flavor.name}
-              loading="lazy"
-              decoding="async"
-              className="drinks"
-            />
-
-            {/* elements — animated: float up + fade in after bg */}
-            {flavor.elements && (
-              <img
-                src={`/images/${flavor.elements}`}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="flavor-elements elements"
-                style={{ opacity: reduceMotion ? 1 : 0 }}
-              />
-            )}
-
-            {/* flavor name */}
+              {/* elements — animated: float up + fade in after bg */}
+              {flavor.elements && (
+                <img
+                  src={`/images/${flavor.elements}`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="flavor-elements elements"
+                  style={{ opacity: reduceMotion ? 1 : 0 }}
+                />
+              )}
+            </div>
             <h3 style={{ color: flavor.accent }}>{flavor.name}</h3>
+            <ul className="flavor-notes">
+              {flavor.notes.map((note) => <li key={note}>{note}</li>)}
+            </ul>
           </div>
         ))}
       </div>

@@ -335,14 +335,44 @@ body::-webkit-scrollbar {
         @apply h-full w-full flex flex-col motion-safe:xl:flex-row items-center
                motion-safe:2xl:gap-72 motion-safe:xl:gap-52 md:gap-14 gap-7 xl:flex-nowrap;
 
-        .drinks  { @apply absolute left-1/2 -translate-x-1/2 bottom-0 h-72 md:h-80 xl:h-full max-w-[82%] xl:max-w-none object-contain; }
-        .elements{ @apply absolute bottom-10 xl:top-0 xl:bottom-auto w-full max-w-full object-contain; }
+        .flavor-card {
+          @apply flex-none text-center;
+          width: min(92vw, 38rem);
+          padding-bottom: 1.5rem;
+
+          @media (width >= 80rem) and (prefers-reduced-motion: no-preference) {
+            width: 50vw;
+            padding-bottom: 0;
+          }
+        }
+
+        .flavor-art {
+          @apply relative;
+          height: clamp(17rem, 45dvh, 26rem);
+
+          @media (width >= 80rem) {
+            height: min(52dvh, 36rem);
+          }
+
+          img {
+            @apply absolute inset-0 mx-auto h-full w-full object-contain;
+          }
+
+          .drinks { width: auto; max-width: 75%; }
+        }
 
         h3 {
-          @apply absolute md:bottom-10 md:left-10 bottom-5 left-5
-                 md:text-6xl text-3xl font-semibold uppercase tracking-tighter;
-          font-family: "Barlow Condensed", sans-serif;
-          color: var(--color-monster-green);
+          @apply mt-6 text-6xl font-black uppercase leading-none tracking-tight md:text-7xl xl:text-8xl;
+        }
+
+        .flavor-notes {
+          @apply mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-base font-semibold text-white/90 md:text-xl;
+
+          li + li::before {
+            content: "•";
+            margin-right: 0.75rem;
+            color: var(--color-monster-gray);
+          }
         }
       }
     }
@@ -360,13 +390,6 @@ body::-webkit-scrollbar {
         translate: none;
       }
 
-      .slider-wrapper .flavors .flavor-card img {
-        max-height: 100%;
-        bottom: 0;
-      }
-    }
-
-    @media (width < 80rem), (prefers-reduced-motion: reduce) {
       padding-bottom: 6rem;
     }
 
