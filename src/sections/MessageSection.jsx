@@ -148,9 +148,9 @@ const MessageSection = () => {
 
             {/* First headline */}
             <h2
-              className="first-message general-title
+              className="first-message
                          2xl:max-w-4xl md:max-w-2xl max-w-[85vw]
-                         text-center font-display"
+                         text-center"
               style={{ color: "rgba(255,255,255,0.62)" }}
             >
               Born to be wild and
@@ -166,7 +166,6 @@ const MessageSection = () => {
                 style={{ backgroundColor: "var(--color-monster-green)" }}
               >
                 <h2
-                  className="general-title font-display"
                   style={{ color: "var(--color-black)" }}
                 >
                   Unleash the Beast
@@ -176,9 +175,9 @@ const MessageSection = () => {
 
             {/* Second headline */}
             <h2
-              className="second-message general-title
+              className="second-message
                          2xl:max-w-7xl md:max-w-4xl max-w-[85vw]
-                         text-center font-display"
+                         text-center"
               style={{ color: "rgba(255,255,255,0.62)" }}
             >
               fuel every drop of raw energy within you

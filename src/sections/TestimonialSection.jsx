@@ -193,6 +193,8 @@ const TestimonialSection = () => {
   useEffect(() => {
     if (!isModalOpen) return undefined;
 
+    const previousOverflow = document.documentElement.style.overflowY;
+    document.documentElement.style.overflowY = "hidden";
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
@@ -230,6 +232,7 @@ const TestimonialSection = () => {
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      document.documentElement.style.overflowY = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isModalOpen, closeModal]);
@@ -267,7 +270,7 @@ const TestimonialSection = () => {
         data-testid="testimonials-section"
         style={{ backgroundColor: "black" }}
       >
-        <h2 className="testimonial-title-stack flex flex-col items-center pointer-events-none">
+        <h2 className="testimonial-title-stack flex flex-col xl:flex-row items-center pointer-events-none">
           <span className="text-white first-title">What's</span>{" "}
           <span className="sec-title">Everyone</span>{" "}
           <span className="text-white third-title">Talking</span>
@@ -384,7 +387,7 @@ const TestimonialSection = () => {
             </button>
 
             {/* Video title with circular profile image + #88BE00 border */}
-            <div className="p-4 flex items-center gap-3">
+            <div className="p-4 pr-16 flex items-center gap-3">
               {cards.find(c => c.name === selectedVideo.name)?.img && (
                 <div 
                   className="w-10 h-10 rounded-full overflow-hidden"
