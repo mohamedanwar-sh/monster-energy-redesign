@@ -20,20 +20,19 @@ const HeroSection = () => {
       const heroScrollCue = section.querySelector(".hero-scroll-cue");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      if (!reduceMotion) {
-        gsap.fromTo(
-          [heroCopy, heroActions, heroScrollCue],
-          { autoAlpha: 0, y: 24 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.85,
-            stagger: 0.08,
-            delay: 0.15,
-            ease: motion.ease.entrance,
-          },
-        );
-      }
+      if (reduceMotion) return;
+      gsap.fromTo(
+        [heroCopy, heroActions, heroScrollCue],
+        { autoAlpha: 0, y: 24 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.85,
+          stagger: 0.08,
+          delay: 0.15,
+          ease: motion.ease.entrance,
+        },
+      );
 
       const heroTl = gsap.timeline({
         scrollTrigger: {
@@ -133,7 +132,7 @@ const HeroSection = () => {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.42) 42%, rgba(0,0,0,0.18) 100%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.62) 100%)",
+                "linear-gradient(0deg, #000 0%, transparent 55%), linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.56) 42%, rgba(0,0,0,0.18) 100%), radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.62) 100%)",
             }}
           />
         </div>

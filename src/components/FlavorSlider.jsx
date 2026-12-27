@@ -22,18 +22,18 @@ const FlavorSlider = ({ reduceMotion }) => {
       const firstTitle = section.querySelector(".first-text-split");
       const flavorBand = section.querySelector(".flavor-text-scroll");
       const secondTitle = section.querySelector(".second-text-split");
-      const scrollAmount = Math.max(slider.scrollWidth - window.innerWidth, 0);
-      const horizontalBuffer = Math.min(720, Math.max(420, window.innerWidth * 0.42));
+      // Include the title column and leave a gutter around the last can.
+      const travel = () => slider.offsetLeft + slider.scrollWidth - window.innerWidth * 0.94;
       let horizontalTl;
 
       // Desktop horizontal pin.
-      if (!isStacked && scrollAmount > 0) {
+      if (!isStacked && travel() > 0) {
         horizontalTl = gsap.timeline({
           id: "flavor-scroll-tl",
           scrollTrigger: {
             trigger: section,
             start: "2% top",
-            end: `+=${scrollAmount + horizontalBuffer}px`,
+            end: () => `+=${travel()}px`,
             scrub: motion.scrub,
             pin: true,
             anticipatePin: 1,
@@ -41,9 +41,13 @@ const FlavorSlider = ({ reduceMotion }) => {
           },
         });
         horizontalTl.to(section, {
-          x: `-${scrollAmount + horizontalBuffer}px`,
+          x: () => -travel(),
           ease: motion.ease.scrollScrub,
         });
+        horizontalTl.to(section.querySelector(".flavor-next-link"), {
+          x: travel,
+          ease: motion.ease.scrollScrub,
+        }, 0);
       }
 
       if (!isStacked && firstTitle && flavorBand && secondTitle) {

@@ -42,7 +42,7 @@ const MessageSection = () => {
 
       gsap.fromTo(
         firstMsgSplit.words,
-        { color: "rgba(255,255,255,0.08)" },
+        { color: "rgba(255,255,255,0.62)" },
         {
           color: "var(--color-white)",
           ease: motion.ease.scrollScrub,
@@ -50,7 +50,7 @@ const MessageSection = () => {
           scrollTrigger: {
             trigger: ".first-message",
             start: "top 70%",
-            end: "bottom 40%",
+            end: "bottom 55%",
             scrub: motion.scrub,
           },
         }
@@ -58,15 +58,15 @@ const MessageSection = () => {
 
       gsap.fromTo(
         secMsgSplit.words,
-        { color: "rgba(255,255,255,0.08)" },
+        { color: "rgba(255,255,255,0.62)" },
         {
           color: "var(--color-white)",
           ease: motion.ease.scrollScrub,
           stagger: 0.35,
           scrollTrigger: {
             trigger: ".second-message",
-            start: "top center",
-            end: "bottom 40%",
+            start: "top 80%",
+            end: "bottom 55%",
             scrub: motion.scrub,
           },
         }
@@ -79,7 +79,7 @@ const MessageSection = () => {
         scrollTrigger: {
           trigger: ".msg-text-scroll",
           start: "top 65%",
-          toggleActions: "play none none reverse",
+          toggleActions: "play none none none",
         },
       });
 
@@ -92,8 +92,8 @@ const MessageSection = () => {
         stagger: 0.012,
         scrollTrigger: {
           trigger: ".message-content p",
-          start: "top 75%",
-          toggleActions: "play none none reverse",
+          start: "top 90%",
+          toggleActions: "play none none none",
         },
       });
 
@@ -141,7 +141,7 @@ const MessageSection = () => {
 
       {/* ── Main content ────────────────────────────────────────────── */}
       <div className="container mx-auto flex justify-center items-center
-                      py-16 md:py-28 px-4 md:px-0 relative z-10">
+                      py-16 md:py-20 px-4 md:px-0 relative z-10">
         <div className="w-full h-full">
 
           <div className="msg-wrapper">
@@ -151,7 +151,7 @@ const MessageSection = () => {
               className="first-message general-title
                          2xl:max-w-4xl md:max-w-2xl max-w-[85vw]
                          text-center font-display"
-              style={{ color: "rgba(255,255,255,0.08)" }}
+              style={{ color: "rgba(255,255,255,0.62)" }}
             >
               Born to be wild and
             </h2>
@@ -162,7 +162,7 @@ const MessageSection = () => {
               className="msg-text-scroll"
             >
               <div
-                className="px-4 md:px-8 pb-2 md:pb-5 border-[3px] md:border-[.5vw] border-black"
+                className="px-4 md:px-8 py-2 border-[3px] md:border-[.5vw] border-black"
                 style={{ backgroundColor: "var(--color-monster-green)" }}
               >
                 <h2
@@ -179,7 +179,7 @@ const MessageSection = () => {
               className="second-message general-title
                          2xl:max-w-7xl md:max-w-4xl max-w-[85vw]
                          text-center font-display"
-              style={{ color: "rgba(255,255,255,0.08)" }}
+              style={{ color: "rgba(255,255,255,0.62)" }}
             >
               fuel every drop of raw energy within you
             </h2>
@@ -187,10 +187,10 @@ const MessageSection = () => {
           </div>
 
           {/* Paragraph */}
-          <div className="flex justify-center items-center mt-8 md:mt-20">
-            <div className="max-w-md px-5 md:px-10 flex flex-col justify-center items-center overflow-hidden">
+          <div className="flex justify-center items-center mt-8 md:mt-12">
+            <div className="max-w-md px-5 md:px-10 flex flex-col justify-center items-center">
               <p
-                className="text-center text-sm md:text-lg leading-relaxed font-body"
+                className="text-center text-base md:text-lg leading-relaxed font-body"
                 style={{ color: "var(--color-monster-gray)" }}
               >
                 Monster Energy delivers a big, bad buzz — born from athletes,
