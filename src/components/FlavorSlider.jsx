@@ -22,9 +22,9 @@ const FlavorSlider = ({ reduceMotion }) => {
       const firstTitle = section.querySelector(".first-text-split");
       const flavorBand = section.querySelector(".flavor-text-scroll");
       const secondTitle = section.querySelector(".second-text-split");
-      // Measure through the final card, excluding any overflow from animated artwork.
+      // Center the last card without counting overhanging artwork.
       const lastCard = slider.querySelector(".flavor-card:last-child");
-      const travel = () => lastCard.offsetLeft + lastCard.offsetWidth - section.clientWidth * 0.94;
+      const travel = () => lastCard.offsetLeft + (lastCard.offsetWidth - section.clientWidth) / 2;
       let horizontalTl;
 
       // Desktop horizontal pin.

@@ -339,7 +339,7 @@ body::-webkit-scrollbar {
 
       .flavors {
         @apply h-full w-full flex flex-col motion-safe:xl:flex-row items-center
-               motion-safe:2xl:gap-72 motion-safe:xl:gap-52 md:gap-14 gap-7 xl:flex-nowrap;
+               motion-safe:xl:gap-[22vw] md:gap-14 gap-7 xl:flex-nowrap;
 
         .flavor-card {
           @apply flex-none text-center;
@@ -354,7 +354,7 @@ body::-webkit-scrollbar {
 
         .flavor-art {
           @apply relative;
-          height: clamp(17rem, 45dvh, 26rem);
+          height: min(78vw, 45dvh, 26rem);
 
           @media (width >= 80rem) {
             height: min(52dvh, 36rem);
@@ -496,7 +496,7 @@ body::-webkit-scrollbar {
     }
 
     .choose-energy-details {
-      @apply min-h-[17rem] border-l-2 pl-5 md:min-h-[14rem];
+      @apply min-h-[17rem] border-l-2 pl-5;
       border-color: var(--energy-glow);
     }
 
@@ -571,7 +571,7 @@ body::-webkit-scrollbar {
     }
 
     @media (width < 48rem) {
-      padding-block: 3rem;
+      padding-block: 4.5rem 3rem;
 
       .choose-energy-copy h2 {
         font-size: min(9vw, 3rem);
@@ -588,10 +588,6 @@ body::-webkit-scrollbar {
 
       .choose-energy-option:nth-child(n+4) {
         grid-column: span 3;
-      }
-
-      .choose-energy-details {
-        min-height: 0;
       }
 
       .choose-energy-notes span {
