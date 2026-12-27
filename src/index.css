@@ -1399,12 +1399,20 @@ html.preloader-active body {
   label:hover span { border-color: var(--pick); }
   label:active span, a:active { background: var(--pick); color: black; }
 
-  .finder-lineup {
-    @apply mx-auto my-9 grid max-w-4xl grid-cols-5 items-center;
-    height: clamp(8rem, min(39vw, 31dvh), 21rem);
+  .finder-hint { @apply mt-3 text-base font-semibold text-white/85; }
 
-    div {
+  .finder-lineup {
+    @apply mx-auto mt-8 mb-6 grid max-w-4xl grid-cols-5 items-center;
+    height: clamp(8rem, min(39vw, 28dvh), 21rem);
+
+    button {
       @apply relative grid h-full min-h-0 place-items-center;
+      &:enabled { cursor: pointer; }
+      &:enabled:focus-visible { outline: 2px solid var(--light); outline-offset: 2px; }
+      @media (hover: hover) {
+        &:enabled:hover img { filter: drop-shadow(0 0 0.75rem var(--light)); }
+      }
+      &:enabled:active { filter: brightness(1.3); }
       opacity: 0.38;
       transform: scale(0.76);
     }
@@ -1442,7 +1450,7 @@ html.preloader-active body {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .finder-lineup div { transition: transform 300ms ease-out, opacity 200ms; }
+    .finder-lineup button { transition: transform 300ms ease-out, opacity 200ms; }
     label span, a { transition: transform 150ms, background-color 150ms, color 150ms; }
     label:active span, a:active { transform: scale(0.96); }
   }
