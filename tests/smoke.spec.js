@@ -163,7 +163,7 @@ test.describe("homepage smoke", () => {
     await expect(page.locator("#choose-energy")).toBeFocused();
 
     await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("link", { name: "Choose Ultra Paradise" })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(page.getByRole("link", { name: "Choose Pipeline Punch" })).toBeFocused();
     await page.keyboard.press("Space");

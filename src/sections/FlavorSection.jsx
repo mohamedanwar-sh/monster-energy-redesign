@@ -14,9 +14,6 @@ const FlavorSection = () => {
           <FlavorSlider reduceMotion={reduceMotion} />
         </div>
       </div>
-      <a href="#choose-energy" className="flavor-next-link">
-        Pick your energy
-      </a>
     </section>
   );
 };

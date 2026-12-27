@@ -438,19 +438,6 @@ body::-webkit-scrollbar {
         position: relative;
         translate: none;
       }
-
-      padding-bottom: 6rem;
-    }
-
-    .flavor-next-link {
-      @apply absolute bottom-6 right-5 z-40 inline-flex min-h-11 items-center border border-white/18 bg-black/90 px-4 text-sm font-black uppercase tracking-[0.12em] text-white/85 transition-colors duration-200 md:right-10 xl:bottom-8;
-      font-family: "Barlow Condensed", sans-serif;
-
-      &:hover,
-      &:focus-visible {
-        border-color: var(--color-monster-green);
-        color: var(--color-monster-green);
-      }
     }
   }
 
@@ -1332,7 +1319,7 @@ html.preloader-active body {
 
 
 /* Shared action treatment, including keyboard and touch feedback. */
-:is(.nav-choose, .hero-actions a, .message-next-link, .flavor-next-link,
+:is(.nav-choose, .hero-actions a, .message-next-link,
     .choose-energy-next, .benefit-next-link, footer a[href="#top"], footer a[href="#choose-energy"].min-h-12) {
   min-height: 48px;
   font-weight: 900;
@@ -1359,7 +1346,7 @@ html.preloader-active body {
 
 @media (prefers-reduced-motion: no-preference) {
   :is(.hero-actions a, .nav-choose, .choose-energy-option, .vd-card, .energy-band button,
-      .message-next-link, .flavor-next-link, .choose-energy-next, .benefit-next-link, footer a.min-h-12):active {
+      .message-next-link, .choose-energy-next, .benefit-next-link, footer a.min-h-12):active {
     scale: 0.97;
   }
 }
