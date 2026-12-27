@@ -143,6 +143,43 @@ test.describe("homepage smoke", () => {
     await expect(card).toBeInViewport({ ratio: 0.99 });
   });
 
+  test("the desktop shortcut selects the stage and the accent follows the can", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await waitForExperience(page);
+    await expect(page.locator(".hero-product img")).toBeVisible();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Choose energy" }).click();
+    await expect(page).toHaveURL(/#choose-energy$/);
+    await expect(page.locator("#choose-energy")).toBeInViewport();
+    for (const name of ["Mango Loco", "Zero Ultra", "Original"]) {
+      const option = page.getByRole("button", { name: "Select " + name });
+      await option.click();
+      await expect(option).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".energy-backdrop")).toHaveText(name);
+      // Both cans are present during the crossfade. Check the settled state.
+      const stage = page.locator(".choose-energy-stage");
+      await expect(stage.getByRole("img", { name, exact: true })).toHaveCSS("opacity", "1");
+      await expect(stage.locator("img:visible")).toHaveCount(1);
+      await expect.poll(() => option.evaluate((button) =>
+        getComputedStyle(button).backgroundColor === getComputedStyle(button.closest("section").querySelector(".choose-energy-kicker")).color
+      )).toBe(true);
+    }
+    await expect(page.getByText("Concept visualization, not product data")).toBeVisible();
+    await expect.poll(() => page.locator(".nav-progress").evaluate((line) => line.getBoundingClientRect().width)).toBeGreaterThan(0);
+  });
+
+  test("marquee can pause and motion preferences stop decorative movement", async ({ page }) => {
+    await waitForExperience(page);
+    const track = page.locator(".band-track");
+    await page.getByRole("button", { name: "Pause marquee" }).click();
+    await expect(track).toHaveCSS("animation-play-state", "paused");
+    await page.getByRole("button", { name: "Play marquee" }).click();
+    await expect(track).toHaveCSS("animation-play-state", "running");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(track).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".hero-product img")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
+  });
+
   for (const width of [390, 768, 1440]) {
     test.describe(`story and reviews at ${width}px`, () => {
       const touch = width < 1000;
@@ -156,6 +193,18 @@ test.describe("homepage smoke", () => {
         const helper = page.locator(".testimonial-helper");
         await expect(helper).toContainText(touch ? "Tap" : "Hover");
         await page.evaluate(() => document.fonts.ready);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        const undersized = await page.locator("a:visible, button:visible").evaluateAll(
+          (controls) => controls.filter((node) => Math.min(node.offsetWidth, node.offsetHeight) < 44)
+            .map((node) => node.getAttribute("aria-label") || node.textContent),
+        );
+        expect(undersized).toEqual([]);
+        await expect(page.locator(".flavor-notes li")).toHaveCount(9);
+        for (const card of await page.locator(".flavor-card").all()) {
+          const can = await card.locator(".drinks").boundingBox();
+          const name = await card.locator("h3").boundingBox();
+          expect(can.y + can.height).toBeLessThan(name.y);
+        }
         const [first, band, last] = await page.locator(".msg-wrapper > *").evaluateAll(
           (nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()),
         );
