@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Footer from "../components/Footer";
 import BenefitSection from "./BenefitSection";
 import ChooseEnergySection from "./ChooseEnergySection";
@@ -6,6 +7,29 @@ import FlavorSection from "./FlavorSection";
 import MessageSection from "./MessageSection";
 import TestimonialSection from "./TestimonialSection";
 
+const EnergyBand = () => {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="energy-band">
+      <div className="band-track" aria-hidden="true">
+        {[0, 1].map((copy) => (
+          <span key={copy}>
+            Unleash the Beast ✦ Choose your energy ✦ Keep the energy moving ✦
+          </span>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label={paused ? "Play marquee" : "Pause marquee"}
+        aria-pressed={paused}
+        onClick={() => setPaused(!paused)}
+      >
+        <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+      </button>
+    </div>
+  );
+};
+
 const DeferredSections = () => (
   <>
     <MessageSection />
@@ -13,6 +37,7 @@ const DeferredSections = () => (
     <ChooseEnergySection />
     <EnergyProfileSection />
     <BenefitSection />
+    <EnergyBand />
     <TestimonialSection />
     <Footer />
   </>

@@ -32,7 +32,7 @@ const Footer = () => {
 
   return (
     <footer
-      className="bg-black text-white pt-16 pb-6 px-6 md:px-12 lg:px-20"
+      className="bg-black text-white pt-3 pb-6 px-6 md:px-12 lg:px-20"
       data-testid="site-footer"
     >
       <div className="max-w-[1400px] mx-auto mb-14 border-y border-[#1e1e1e] py-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">

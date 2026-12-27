@@ -95,8 +95,8 @@ const TestimonialSection = () => {
       const pinTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "top top",
-          end: "+=75%",
+          start: "center center",
+          end: "+=50%",
           scrub: motion.scrub,
           pin: true,
           anticipatePin: 1,
@@ -143,6 +143,7 @@ const TestimonialSection = () => {
   }, [shouldLoadPreviewVideos]);
 
   const handlePlay = (index) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!shouldLoadPreviewVideos) {
       pendingPlayIndexRef.current = index;
       setShouldLoadPreviewVideos(true);

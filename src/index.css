@@ -906,9 +906,39 @@ body::-webkit-scrollbar {
     }
   }
 
+  .energy-band {
+    @apply relative overflow-hidden bg-monster-green text-black;
+    font: 700 clamp(2.5rem, 5vw, 7rem)/1 var(--font-display);
+    text-transform: uppercase;
+    padding-block: 0.25em;
+
+    .band-track {
+      @apply flex w-max whitespace-nowrap;
+      animation: marquee 26s linear infinite;
+
+      span { padding-right: 0.2em; }
+    }
+
+    &:has([aria-pressed="true"]) .band-track { animation-play-state: paused; }
+
+    button {
+      @apply absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center bg-black text-xl text-white;
+      box-shadow: 0 0 0 0.5rem var(--color-monster-green);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .band-track { animation: none; }
+      button { display: none; }
+    }
+  }
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+
   /* ── Testimonials Section ─────────────────────────────────── */
   .testimonials-section {
-    @apply relative flex flex-col items-center justify-center overflow-hidden bg-black py-16 md:py-20 xl:min-h-dvh;
+    @apply relative flex flex-col items-center justify-center overflow-hidden bg-black pt-16 pb-10 md:pt-20 md:pb-12 xl:min-h-[80dvh];
 
     .testimonial-title-stack {
       @apply text-center uppercase xl:gap-[2vw];
@@ -1242,5 +1272,44 @@ html.preloader-active body {
   .app-shell {
     transition: opacity 0.2s linear;
     transform: none;
+  }
+}
+
+
+/* Shared action treatment, including keyboard and touch feedback. */
+:is(.nav-choose, .hero-actions a, .message-next-link, .flavor-next-link,
+    .choose-energy-next, .benefit-next-link, footer a[href="#top"], footer a[href="#choose-energy"].min-h-12) {
+  min-height: 48px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  transition: background-color 180ms, color 180ms, border-color 180ms, translate 180ms;
+  border-color: var(--energy-glow, var(--color-monster-green));
+
+  &:is(:hover, :focus-visible) {
+    background-color: var(--energy-glow, var(--color-monster-green-alt));
+    color: black;
+  }
+}
+
+:is(.hero-actions a:first-child, .nav-choose, footer a.min-h-12[href="#choose-energy"]):is(:hover, :focus-visible) {
+  background: white;
+  border-color: white;
+  color: black;
+}
+
+:is(.choose-energy-option, .vd-card, .energy-band button):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hero-actions a, .nav-choose, .choose-energy-option, .vd-card, .energy-band button):active {
+    scale: 0.97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(nav, a, button, .app-shell, .testimonial-play-overlay, .testimonial-play-icon) {
+    transition: none;
   }
 }
