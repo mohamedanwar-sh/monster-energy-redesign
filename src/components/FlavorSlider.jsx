@@ -3,6 +3,7 @@ import { flavorlists } from "../constants/index.js";
 import gsap from "gsap";
 import { useRef } from "react";
 import { useMediaQuery } from "react-responsive";
+import { selectFlavor } from "../utils/selectFlavor";
 import { motion } from "../utils/motion";
 
 const FlavorSlider = ({ reduceMotion }) => {
@@ -24,7 +25,8 @@ const FlavorSlider = ({ reduceMotion }) => {
       const secondTitle = section.querySelector(".second-text-split");
       // Center the last card without counting overhanging artwork.
       const lastCard = slider.querySelector(".flavor-card:last-child");
-      const travel = () => lastCard.offsetLeft + (lastCard.offsetWidth - section.clientWidth) / 2;
+      const distanceTo = (card) => card.offsetLeft + (card.offsetWidth - section.clientWidth) / 2;
+      const travel = () => distanceTo(lastCard);
       let horizontalTl;
 
       // Desktop horizontal pin.
@@ -159,6 +161,20 @@ const FlavorSlider = ({ reduceMotion }) => {
           );
         }
       });
+
+      // The pinned track moves horizontally as the page scrolls vertically.
+      // Native Tab navigation alone cannot reveal an offscreen card.
+      if (!horizontalTl) return;
+      const revealCard = (event) => {
+        const card = event.target.closest(".flavor-card");
+        if (!card?.matches(":focus-visible")) return;
+        const trigger = horizontalTl.scrollTrigger;
+        window.scrollTo({ top: trigger.start + distanceTo(card), behavior: "instant" });
+        trigger.update();
+        trigger.getTween()?.progress(1);
+      };
+      slider.addEventListener("focusin", revealCard);
+      return () => slider.removeEventListener("focusin", revealCard);
     },
     { dependencies: [isStacked, reduceMotion], scope: sliderRef, revertOnUpdate: true },
   );
@@ -167,9 +183,17 @@ const FlavorSlider = ({ reduceMotion }) => {
     <div ref={sliderRef} className="slider-wrapper bg-black">
       <div className="flavors">
         {flavorlists.map((flavor) => (
-          <div
+          <a
             key={flavor.name}
             className="flavor-card"
+            href="#choose-energy"
+            aria-label={`Choose ${flavor.name}`}
+            onClick={() => selectFlavor(flavor.name)}
+            onKeyDown={(event) => {
+              if (event.key !== " ") return;
+              event.preventDefault();
+              if (!event.repeat) event.currentTarget.click();
+            }}
           >
             <div className={`flavor-art ${flavor.rotation}`}>
               {/* Backdrop — animated: float up + fade in */}
@@ -209,7 +233,7 @@ const FlavorSlider = ({ reduceMotion }) => {
             <ul className="flavor-notes">
               {flavor.notes.map((note) => <li key={note}>{note}</li>)}
             </ul>
-          </div>
+          </a>
         ))}
       </div>
     </div>

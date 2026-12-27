@@ -342,7 +342,19 @@ body::-webkit-scrollbar {
                motion-safe:xl:gap-[22vw] md:gap-14 gap-7 xl:flex-nowrap;
 
         .flavor-card {
-          @apply flex-none text-center;
+          @apply block flex-none cursor-pointer text-center;
+
+          &:is(:hover, :focus-visible) h3 {
+            text-decoration: underline;
+            text-decoration-thickness: 0.05em;
+            text-underline-offset: 0.08em;
+          }
+
+          &:focus-visible {
+            outline: 3px solid var(--color-monster-green-alt);
+            outline-offset: 4px;
+          }
+
           width: min(92vw, 38rem);
           padding-bottom: 1.5rem;
 

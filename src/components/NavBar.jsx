@@ -1,3 +1,4 @@
+import { selectFlavor } from "../utils/selectFlavor";
 import { flavorlists } from "../constants";
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
@@ -41,9 +42,7 @@ const NavBar = () => {
   const handleFlavorLink = (flavor) => {
     setMenuOpen(false);
     setDesktopOpen(false);
-    if (flavor) {
-      window.dispatchEvent(new CustomEvent("select-flavor", { detail: flavor }));
-    }
+    if (flavor) selectFlavor(flavor);
   };
 
   // Scroll hide/show

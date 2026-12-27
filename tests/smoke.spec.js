@@ -137,6 +137,57 @@ test.describe("homepage smoke", () => {
     });
   }
 
+  const expectChoice = async (page, name) => {
+    const chooser = page.locator("#choose-energy");
+    await expect(page).toHaveURL(/#choose-energy$/);
+    await expect(chooser).toBeInViewport({ ratio: 0.5 });
+    await expect(chooser.locator("h3")).toHaveText(name);
+    await expect(chooser.getByRole("button", { name: "Select " + name, exact: true }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect(chooser.getByRole("img", { name, exact: true })).toHaveCSS("opacity", "1");
+  };
+
+  test("Tab reveals each pinned card and the whole card activates its flavor", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await waitForExperience(page);
+    await page.locator(".message-next-link").focus();
+    for (const name of flavors) {
+      await page.keyboard.press("Tab");
+      const link = page.getByRole("link", { name: "Choose " + name, exact: true });
+      await expect(link).toBeFocused();
+      await expect(link).toBeInViewport({ ratio: 0.99 });
+    }
+    await page.keyboard.press("Enter");
+    await expectChoice(page, "Ultra Paradise");
+    await expect(page.locator("#choose-energy")).toBeFocused();
+
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("link", { name: "Choose Pipeline Punch" })).toBeFocused();
+    await page.keyboard.press("Space");
+    await expectChoice(page, "Pipeline Punch");
+    await page.locator(".message-next-link").focus();
+    await page.keyboard.press("Tab");
+    const first = page.locator(".flavor-card").first();
+    await expect(first).toBeInViewport({ ratio: 0.99 });
+    await first.locator(".drinks").click();
+    await expectChoice(page, "Original");
+  });
+
+  test.describe("touch flavor cards", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    test("tapping each flavor selects it with reduced motion", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await waitForExperience(page);
+      for (const name of flavors) {
+        const link = page.getByRole("link", { name: "Choose " + name, exact: true });
+        await link.locator(".flavor-notes").tap();
+        await expectChoice(page, name);
+      }
+    });
+  });
+
   test("desktop pin reaches the final can and caption", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await waitForExperience(page);

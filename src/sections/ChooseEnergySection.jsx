@@ -13,7 +13,7 @@ const ChooseEnergySection = () => {
   const detailRef = useRef(null);
   const selectedFlavor = flavorlists[selectedIndex];
 
-  // The navbar flavor links select the matching can
+  // The navbar and lineup links select the matching can
   useEffect(() => {
     const onSelect = (event) => {
       const index = flavorlists.findIndex((flavor) => flavor.name === event.detail);
@@ -59,6 +59,7 @@ const ChooseEnergySection = () => {
   return (
     <section
       id="choose-energy"
+      tabIndex={-1}
       ref={sectionRef}
       className="choose-energy-section"
       style={{ "--energy-glow": selectedFlavor.accent }}
