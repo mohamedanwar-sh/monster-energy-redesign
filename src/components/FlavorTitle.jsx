@@ -3,10 +3,11 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { SplitText } from "gsap/all";
 
-const FlavorTitle = () => {
+const FlavorTitle = ({ reduceMotion }) => {
   const titleRef = useRef(null);
 
   useGSAP(() => {
+    if (reduceMotion) return undefined;
     const title = titleRef.current;
     const flavorSection = title?.closest(".flavor-section");
     if (!title || !flavorSection) return undefined;
@@ -48,7 +49,7 @@ const FlavorTitle = () => {
       firstTextSplit.revert();
       secondTextSplit.revert();
     };
-  }, { scope: titleRef });
+  }, { scope: titleRef, dependencies: [reduceMotion], revertOnUpdate: true });
 
   return (
     <div ref={titleRef} className="general-title col-center h-full 2xl:gap-32 xl:gap-24 gap-16 bg-black">
@@ -60,7 +61,7 @@ const FlavorTitle = () => {
       {/* Middle highlighted text - Monster Energy Green with Black text */}
       <div
         style={{
-          clipPath: "polygon(0 0, 0 0, 0 100%, 0% 100%)",
+          clipPath: reduceMotion ? "none" : "polygon(0 0, 0 0, 0 100%, 0% 100%)",
         }}
         className="flavor-text-scroll"
       >

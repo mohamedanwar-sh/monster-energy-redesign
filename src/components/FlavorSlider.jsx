@@ -5,14 +5,15 @@ import { useRef } from "react";
 import { useMediaQuery } from "react-responsive";
 import { motion } from "../utils/motion";
 
-const FlavorSlider = () => {
+const FlavorSlider = ({ reduceMotion }) => {
   const sliderRef = useRef(null);
-  const isTablet = useMediaQuery({
-    query: "(max-width: 1024px)",
+  const isStacked = useMediaQuery({
+    query: "(width < 80rem)",
   });
 
   useGSAP(
     () => {
+      if (reduceMotion) return;
       const slider = sliderRef.current;
       const section = slider?.closest(".flavor-section");
       if (!slider || !section) return;
@@ -26,7 +27,7 @@ const FlavorSlider = () => {
       let horizontalTl;
 
       // Desktop horizontal pin.
-      if (!isTablet && scrollAmount > 0) {
+      if (!isStacked && scrollAmount > 0) {
         horizontalTl = gsap.timeline({
           id: "flavor-scroll-tl",
           scrollTrigger: {
@@ -45,7 +46,7 @@ const FlavorSlider = () => {
         });
       }
 
-      if (firstTitle && flavorBand && secondTitle) {
+      if (!isStacked && firstTitle && flavorBand && secondTitle) {
         const titleTl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
@@ -76,7 +77,7 @@ const FlavorSlider = () => {
         const bg = card.querySelector(".flavor-bg");
         const elements = card.querySelector(".flavor-elements");
 
-        if (!isTablet && horizontalTl) {
+        if (!isStacked && horizontalTl) {
           if (bg) {
             gsap.fromTo(
               bg,
@@ -158,7 +159,7 @@ const FlavorSlider = () => {
         }
       });
     },
-    { dependencies: [isTablet], scope: sliderRef, revertOnUpdate: true },
+    { dependencies: [isStacked, reduceMotion], scope: sliderRef, revertOnUpdate: true },
   );
 
   return (
@@ -167,7 +168,7 @@ const FlavorSlider = () => {
         {flavorlists.map((flavor) => (
           <div
             key={flavor.name}
-            className={`flavor-card relative z-30 w-[min(22rem,calc(100vw-2rem))] flex-none lg:w-[50vw] lg:h-[70vh] md:w-[90vw] md:h-[50vh] h-80 ${flavor.rotation}`}
+            className={`flavor-card relative z-30 w-[min(22rem,calc(100vw-2rem))] flex-none xl:w-[50vw] xl:h-[70vh] md:w-[90vw] md:h-[50vh] h-80 ${flavor.rotation}`}
           >
             {/* bg svg — animated: float up + fade in */}
             {flavor.bg && (
@@ -177,7 +178,7 @@ const FlavorSlider = () => {
                 loading="lazy"
                 decoding="async"
                 className="flavor-bg absolute bottom-0 w-full max-w-full object-contain"
-                style={{ opacity: 0 }}        /* start hidden; GSAP reveals */
+                style={{ opacity: reduceMotion ? 1 : 0 }}
               />
             )}
 
@@ -198,7 +199,7 @@ const FlavorSlider = () => {
                 loading="lazy"
                 decoding="async"
                 className="flavor-elements elements"
-                style={{ opacity: 0 }}        /* start hidden; GSAP reveals */
+                style={{ opacity: reduceMotion ? 1 : 0 }}
               />
             )}
 

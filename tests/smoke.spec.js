@@ -116,4 +116,30 @@ test.describe("homepage smoke", () => {
     await expect(menu).toBeHidden();
     await expect(page.locator(".choose-energy-details h3")).toHaveText("Zero Ultra");
   });
+
+  for (const width of [375, 1440]) {
+    test(`reduced motion keeps all flavors static at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await waitForExperience(page);
+      const section = page.locator("#flavors");
+      await expect(section.locator(".flavor-card")).toHaveCount(3);
+      await expect(section.locator(".flavor-text-scroll")).toHaveCSS("clip-path", "none");
+      await expect(section.locator(".first-text-split h2 > *")).toHaveCount(0);
+      await expect(page.locator(".pin-spacer > #flavors")).toHaveCount(0);
+      for (const card of await section.locator(".flavor-card").all()) {
+        await expect(card.locator(".flavor-bg")).toHaveCSS("opacity", "1");
+        await card.scrollIntoViewIfNeeded();
+        await expect(card.locator(".drinks")).toBeInViewport({ ratio: 0.99 });
+      }
+    });
+  }
+
+  test("flavors fit below the horizontal slider breakpoint", async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await waitForExperience(page);
+    const card = page.locator(".flavor-card").first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeInViewport({ ratio: 0.99 });
+  });
 });
