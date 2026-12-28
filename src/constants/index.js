@@ -1,6 +1,7 @@
 const flavorlists = [
   {
     name: "Original",
+    mood: "Late night",
     navLabel: "Original Monster",
     bg: "original-citrus.webp",
     drink: "original-classic.webp",
@@ -12,6 +13,7 @@ const flavorlists = [
   {
 
     name: "Zero Ultra",
+    mood: "Gym time",
     navLabel: "Monster Ultra",
     bg: "ultra-ice.webp",
     drink: "zero-ultra-silver.webp",
@@ -22,6 +24,7 @@ const flavorlists = [
   },
   {
     name: "Mango Loco",
+    mood: "Pre-game",
     navLabel: "Monster Juice",
     bg: "mango-fruit.webp",
     drink: "mango-loco.webp",
@@ -32,6 +35,7 @@ const flavorlists = [
   },
   {
     name: "Pipeline Punch",
+    mood: "Tropical",
     bg: "pipeline-fruit.webp",
     drink: "pipeline-punch.webp",
     accent: "var(--color-juice-pipeline)",
@@ -41,6 +45,7 @@ const flavorlists = [
   },
   {
     name: "Ultra Paradise",
+    mood: "Chill out",
     bg: "paradise-fruit.webp",
     drink: "ultra-paradise.webp",
     accent: "var(--color-ultra-paradise)",

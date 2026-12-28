@@ -70,8 +70,8 @@ const ChooseEnergySection = () => {
           <div className="choose-energy-copy">
             <p className="choose-energy-kicker">Choose Your Energy</p>
             <h2>
-              Pick the charge
-              <span>for your next mode.</span>
+              Your mood
+              <span key={selectedFlavor.name}>{selectedFlavor.mood}.</span>
             </h2>
           </div>
 
@@ -95,6 +95,7 @@ const ChooseEnergySection = () => {
 
           <div className="choose-energy-panel">
             <div ref={detailRef} className="choose-energy-details" aria-live="polite" aria-atomic="true">
+              <span className="sr-only">Mood: {selectedFlavor.mood}. </span>
               <p className="choose-energy-label">Selected flavor</p>
               <h3 style={{ color: selectedFlavor.accent }}>{selectedFlavor.name}</h3>
               <div className="choose-energy-notes">

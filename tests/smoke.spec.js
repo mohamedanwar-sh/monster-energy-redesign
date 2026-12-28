@@ -163,11 +163,7 @@ test.describe("homepage smoke", () => {
     await expect(page.locator("#choose-energy")).toBeFocused();
 
     await page.keyboard.press("Shift+Tab");
-    await expect(page.locator("#finder a")).toBeFocused();
-    for (const choice of ["Classic", "Any"]) {
-      await page.keyboard.press("Shift+Tab");
-      await expect(page.getByRole("radio", { name: choice })).toBeFocused();
-    }
+    await expect(page.getByRole("button", { name: "Pause flavor marquee" })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(page.getByRole("link", { name: "Choose Ultra Paradise" })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
@@ -247,6 +243,8 @@ test.describe("homepage smoke", () => {
       await option.click();
       await expect(option).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator(".choose-energy-details h3")).toHaveText(name);
+      const moods = ["Late night", "Gym time", "Pre-game", "Tropical", "Chill out"];
+      await expect(page.locator(".choose-energy-copy h2 span")).toHaveText(moods[flavors.indexOf(name)] + ".");
       // Both cans are present during the crossfade. Check the settled state.
       const stage = page.locator(".choose-energy-stage");
       await expect(stage.getByRole("img", { name, exact: true })).toHaveCSS("opacity", "1");
@@ -261,13 +259,19 @@ test.describe("homepage smoke", () => {
 
   test("marquee can pause and motion preferences stop decorative movement", async ({ page }) => {
     await waitForExperience(page);
-    const track = page.locator(".band-track");
+    const track = page.locator(".energy-band:not(.lineup-band) .band-track");
+    const lineup = page.locator(".lineup-band .band-track");
+    await page.getByRole("button", { name: "Pause flavor marquee" }).click();
+    await expect(lineup).toHaveCSS("animation-play-state", "paused");
+    await expect(track).toHaveCSS("animation-play-state", "running");
     await page.getByRole("button", { name: "Pause marquee" }).click();
     await expect(track).toHaveCSS("animation-play-state", "paused");
     await page.getByRole("button", { name: "Play marquee" }).click();
     await expect(track).toHaveCSS("animation-play-state", "running");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(track).toHaveCSS("animation-name", "none");
+    await expect(lineup).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".wave-field")).toHaveCSS("transform", "none");
     await expect(page.locator(".hero-video")).not.toHaveAttribute("src");
     await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
   });
@@ -544,7 +548,7 @@ test("product journey has working links and returns to the film", async ({ page 
   await expect(page.locator("footer")).toBeAttached();
   await expect(page.locator("#world, #energy-build, #energy-profile")).toHaveCount(0);
   expect(await page.locator("section[id]").evaluateAll(nodes => nodes.map(n => n.id)))
-    .toEqual(["top", "about", "flavors", "finder", "choose-energy", "pull-tab", "testimonials"]);
+    .toEqual(["top", "about", "flavors", "choose-energy", "pull-tab", "testimonials", "finder"]);
   expect(await page.locator('a[href^="#"]').evaluateAll(links =>
     links.map(a => a.hash).filter(hash => !document.getElementById(hash.slice(1)))
   )).toEqual([]);

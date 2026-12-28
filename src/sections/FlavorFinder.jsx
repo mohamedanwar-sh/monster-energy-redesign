@@ -70,7 +70,7 @@ export default function FlavorFinder() {
         {matches.length > 1 && <span className="sr-only">Other options: {matches.filter(name => name !== best.name).join(", ")}</span>}
       </div>
       <a href="#choose-energy" onClick={() => selectFlavor(best.name)}>
-        Select {best.name} <span aria-hidden="true">↓</span>
+        Select {best.name} <span aria-hidden="true">↑</span>
       </a>
     </section>
   );
