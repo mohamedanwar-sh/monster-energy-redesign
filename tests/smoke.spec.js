@@ -515,3 +515,34 @@ test.describe("touch reveal", () => {
     }
   });
 });
+
+test("the intro can be skipped while a critical image is pending", async ({ page }) => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("**/images/intro-sip.webp", async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".intro-cut")).toHaveCount(3);
+    await expect(page.getByTestId("app-shell")).toHaveJSProperty("inert", true);
+    await page.getByRole("button", { name: /Skip intro/i }).press("Enter");
+    await expect(page.locator(".preloader")).toHaveCount(0);
+    await expect(page.getByTestId("app-shell")).toHaveJSProperty("inert", false);
+    await expect(page.locator(".hero-video")).toHaveJSProperty("paused", false);
+  } finally {
+    release();
+  }
+});
+
+test("reduced motion bypasses the intro shots and keeps the film paused", async ({ page }) => {
+  const shots = [];
+  page.on("request", request => {
+    if (request.url().includes("/images/intro-")) shots.push(request.url());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await waitForExperience(page);
+  await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
+  expect(shots).toEqual([]);
+});

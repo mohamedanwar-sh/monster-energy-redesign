@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 
 import NavBar from "./components/NavBar";
 import Preloader from "./components/Preloader";
+import { introShots } from "./constants";
 
 import HeroSection from "./sections/HeroSection";
 
@@ -47,7 +48,10 @@ const waitForImage = (src) =>
   });
 
 const preloadCriticalAssets = () =>
-  Promise.all(criticalAssets.map(src => withTimeout(waitForImage(src), 5000)));
+  Promise.all([
+    ...criticalAssets,
+    ...(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? [] : introShots),
+  ].map(src => withTimeout(waitForImage(src), 3500)));
 
 const resetWindowScroll = () => {
   const root = document.documentElement;
@@ -66,7 +70,7 @@ const resetWindowScroll = () => {
 // ============================
 const App = () => {
   const [assetsReady, setAssetsReady] = useState(false);
-  const [contentVisible, setContentVisible] = useState(true);
+  const [entering, setEntering] = useState(false);
   const [showPreloader, setShowPreloader] = useState(true);
 
   useLayoutEffect(() => {
@@ -81,10 +85,7 @@ const App = () => {
   useEffect(() => {
     let mounted = true;
 
-    Promise.all([
-      preloadCriticalAssets(),
-      wait(650), // Minimum loader duration
-    ]).then(() => {
+    preloadCriticalAssets().then(() => {
       if (mounted) setAssetsReady(true);
     });
 
@@ -128,16 +129,13 @@ const App = () => {
     <>
       <main
         data-testid="app-shell"
-        className={`app-shell ${
-          contentVisible
-            ? "app-shell--visible"
-            : "app-shell--hidden"
-        }`}
+        className="app-shell"
+        inert={showPreloader}
         aria-hidden={showPreloader}
       >
         <NavBar />
 
-        <HeroSection introComplete={!showPreloader} />
+        <HeroSection introComplete={entering || !showPreloader} />
 
         <Suspense fallback={null}>
           <DeferredSections />
@@ -149,7 +147,7 @@ const App = () => {
           isReady={assetsReady}
           onExitStart={() => {
             resetWindowScroll();
-            setContentVisible(true);
+            setEntering(true);
           }}
           onComplete={() => setShowPreloader(false)}
         />

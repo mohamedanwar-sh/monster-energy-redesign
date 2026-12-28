@@ -1,209 +1,79 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
+import { useMediaQuery } from "react-responsive";
 import gsap from "gsap";
+import { motion } from "../utils/motion";
+import { introShots } from "../constants";
 
-const Preloader = ({ isReady, onExitStart, onComplete }) => {
-  const rootRef = useRef(null);
-  const didExitRef = useRef(false);
+export default function Preloader({ isReady, onExitStart, onComplete }) {
+  const root = useRef(null);
+  const timeline = useRef(null);
+  const reduced = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
 
-  /* ── Intro timeline ────────────────────────────────────── */
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
+  useEffect(() => {
+    const skip = event => {
+      if (event.key === "Escape") onComplete();
+    };
+    window.addEventListener("keydown", skip);
+    return () => window.removeEventListener("keydown", skip);
+  }, [onComplete]);
 
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+  useGSAP(() => {
+    if (reduced) return;
+    const tl = gsap.timeline({ defaults: { ease: motion.ease.entrance } });
+    timeline.current = tl;
+    tl.from(".intro-title span", { yPercent: 115, duration: 0.36 }, 0)
+      .from(".intro-cut", {
+        clipPath: "inset(0 0 100% 0)", duration: 0.35, stagger: 0.14, ease: "power3.inOut",
+      }, 0.09)
+      .from(".intro-cut img", { opacity: 0, duration: 0.24, stagger: 0.14 }, 0.23)
+      .from(".intro-cut img", { scale: 1.25, duration: 1.05, stagger: 0.14 }, 0.08)
+      .from(".intro-impact", { scale: 1.55, opacity: 0, duration: 0.32 }, 0.66)
+      .from(".intro-strike", { scaleX: 0, duration: 0.26 }, 0.75)
+      .to(".intro-light", { opacity: 1, duration: 0.34 }, 0.65);
+  }, { scope: root, dependencies: [reduced], revertOnUpdate: true });
 
-      gsap.set(".preloader__logo-mask", {
-        clipPath: reduceMotion
-          ? "inset(0% 0% 0% 0%)"
-          : "inset(0% 100% 0% 0%)",
-      });
-      gsap.set(".preloader__logo", {
-        autoAlpha: reduceMotion ? 1 : 0,
-        y: reduceMotion ? 0 : 14,
-      });
-      gsap.set(".preloader__eyebrow, .preloader__status", {
-        autoAlpha: reduceMotion ? 1 : 0,
-        y: reduceMotion ? 0 : 12,
-      });
-      gsap.set(".preloader__progress-fill", { scaleX: 0 });
-      gsap.set(".preloader__sweep", { xPercent: -120 });
-
-      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      intro
-        .to(".preloader__logo", {
-          autoAlpha: 1,
-          y: 0,
-          duration: reduceMotion ? 0.01 : 0.55,
-        })
-        .to(
-          ".preloader__logo-mask",
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: reduceMotion ? 0.01 : 1.05,
-          },
-          reduceMotion ? 0 : "<0.05"
-        )
-        .to(
-          ".preloader__logo",
-          {
-            filter: "drop-shadow(0 0 28px rgba(110, 255, 0, 0.5))",
-            duration: reduceMotion ? 0.01 : 0.8,
-            ease: "power2.out",
-          },
-          "<0.2"
-        )
-        .to(
-          ".preloader__eyebrow, .preloader__status",
-          {
-            autoAlpha: 1,
-            y: 0,
-            stagger: 0.08,
-            duration: reduceMotion ? 0.01 : 0.45,
-          },
-          "<0.28"
-        )
-        .to(
-          ".preloader__progress-fill",
-          {
-            scaleX: 0.78,
-            duration: reduceMotion ? 0.01 : 1.8,
-            ease: "power2.out",
-          },
-          "<0.12"
-        )
-        .to(
-          ".preloader__sweep",
-          {
-            xPercent: 120,
-            duration: reduceMotion ? 0.01 : 1.4,
-            repeat: reduceMotion ? 0 : -1,
-            repeatDelay: 0.35,
-            ease: "power2.inOut",
-          },
-          "<0.15"
-        )
-        .to(
-          ".preloader__glow",
-          {
-            opacity: reduceMotion ? 0.35 : 0.8,
-            scale: reduceMotion ? 1 : 1.08,
-            duration: reduceMotion ? 0.01 : 1.8,
-            repeat: reduceMotion ? 0 : -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          },
-          "<"
-        );
-
-      return () => intro.kill();
-    },
-    { scope: rootRef }
-  );
-
-  /* ── Exit timeline ─────────────────────────────────────── */
-  useGSAP(
-    () => {
-      if (!isReady || didExitRef.current) return;
-
-      didExitRef.current = true;
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      const exit = gsap.timeline({
-        defaults: { ease: "power3.inOut" },
-        onStart: onExitStart,
-        onComplete,
-      });
-
-      exit
-        .to(".preloader__progress-fill", {
-          scaleX: 1,
-          duration: reduceMotion ? 0.01 : 0.42,
-          ease: "power2.out",
-        })
-        .to(
-          ".preloader__status",
-          {
-            autoAlpha: 0,
-            y: -8,
-            duration: reduceMotion ? 0.01 : 0.22,
-          },
-          ">-0.04"
-        )
-        .to(
-          ".preloader__logo",
-          {
-            scale: reduceMotion ? 1 : 0.985,
-            filter: "drop-shadow(0 0 42px rgba(110, 255, 0, 0.72))",
-            duration: reduceMotion ? 0.01 : 0.3,
-            ease: "power2.out",
-          },
-          "<"
-        )
-        .to(".preloader__panel", {
-          yPercent: reduceMotion ? 0 : -4,
-          autoAlpha: 0,
-          duration: reduceMotion ? 0.01 : 0.55,
-        })
-        .to(
-          rootRef.current,
-          {
-            yPercent: -100,
-            duration: reduceMotion ? 0.01 : 0.9,
-          },
-          reduceMotion ? "<" : "<0.08"
-        );
-
-      return () => exit.kill();
-    },
-    { scope: rootRef, dependencies: [isReady], revertOnUpdate: true }
-  );
+  useGSAP(() => {
+    if (!isReady) return;
+    if (reduced) {
+      onComplete();
+      return;
+    }
+    // Append the exit only when assets settle. Slow loads hold on the finished title.
+    const tl = timeline.current;
+    const end = tl.duration();
+    tl.to(".intro-type, .intro-controls, .intro-brand", { opacity: 0, duration: 0.2 }, end)
+      .to(".intro-frames", { scale: 1.2, duration: 0.48, ease: "power2.in" }, end)
+      .call(onExitStart, [], end + 0.15)
+      .to(root.current, {
+        clipPath: "polygon(0 0,0 0,0 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%)",
+        duration: 0.55, ease: "power3.inOut", onComplete,
+      }, end + 0.1);
+    tl.play();
+  }, { scope: root, dependencies: [isReady, reduced] });
 
   return (
-    <aside
-      ref={rootRef}
-      className="preloader"
-      aria-label="Loading Monster Energy experience"
-      aria-live="polite"
-    >
-      <div className="preloader__texture" aria-hidden="true" />
-      <div className="preloader__glow" aria-hidden="true" />
-      <div className="preloader__vignette" aria-hidden="true" />
-
-      <div className="preloader__panel">
-        <p className="preloader__eyebrow">Monster Energy</p>
-
-        <div className="preloader__mark-shell">
-          <div className="preloader__scan" aria-hidden="true" />
-          <div className="preloader__logo-mask" aria-hidden="true">
-            <img
-              src="/images/monster-claw-mark.webp"
-              alt=""
-              decoding="async"
-              className="preloader__logo"
-              draggable="false"
-            />
-          </div>
+    <aside className="preloader" ref={root} aria-label="Monster Energy intro">
+      <div className="intro-light" aria-hidden="true" />
+      <div className="intro-brand" aria-hidden="true">Monster <b>Energy</b></div>
+      {!reduced && (
+        <div className="intro-frames" aria-hidden="true">
+          {introShots.map(src => (
+            <div key={src} className="intro-cut">
+              <img src={src} alt="" fetchPriority="high" />
+            </div>
+          ))}
         </div>
-
-        <div className="preloader__progress" aria-hidden="true">
-          <span className="preloader__progress-rail" />
-          <span className="preloader__progress-fill" />
-          <span className="preloader__sweep" />
-        </div>
-
-        <p className="preloader__status">
-          {isReady ? "Entering the energy" : "Charging the experience"}
-        </p>
+      )}
+      <div className="intro-type" aria-hidden="true">
+        <div className="intro-title"><span>Unleash</span></div>
+        <div className="intro-impact">The Beast<span>.</span></div>
+        <div className="intro-strike" />
+      </div>
+      <div className="intro-controls">
+        <span role="status">{isReady ? "Ready" : "Loading"}</span>
+        <button type="button" onClick={onComplete}>Skip intro ↗</button>
       </div>
     </aside>
   );
-};
-
-export default Preloader;
+}

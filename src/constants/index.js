@@ -121,3 +121,5 @@ const cards = [
 ];
 
 export { flavorlists, cards };
+
+export const introShots = ["drift", "sip", "bike"].map(name => "/images/intro-" + name + ".webp");
