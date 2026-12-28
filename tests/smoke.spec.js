@@ -463,6 +463,21 @@ test("scrolling leaves the film without a second pinned claw", async ({ page }) 
   await expect(page.locator(".claw-transition")).toHaveCount(0);
 });
 
+for (const [width, height] of [[390, 844], [1280, 720]]) {
+  test("flavor selection keeps the pull action in view at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await waitForExperience(page);
+    const chooser = page.locator("#choose-energy");
+    await chooser.evaluate(el => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    for (const name of flavors) {
+      await chooser.getByRole("button", { name: "Select " + name, exact: true }).click();
+      await expect(chooser.locator(".choose-energy-next")).toBeInViewport({ ratio: 1 });
+      await expect(chooser).toHaveJSProperty("scrollTop", 0);
+    }
+  });
+}
+
 test("the footer claw reveals progressively as it enters the viewport", async ({ page }) => {
   await waitForExperience(page);
   const finale = page.locator(".finale");
@@ -481,10 +496,15 @@ test("open by keyboard, reset and change the selected flavor", async ({ page }) 
   await waitForExperience(page);
   await page.getByRole("button", { name: "Select Pipeline Punch" }).click();
   const button = page.locator(".tab-handle");
+  const title = page.locator("#pull-title");
+  const before = await title.evaluate(el => el.offsetHeight);
   await button.press("Space");
+  await expect(title).toHaveAccessibleName(/beast unleashed/i);
+  expect(await title.evaluate(el => el.offsetHeight)).toBe(before);
   await expect(page.locator("#pull-tab [role=status]")).toHaveText("Pipeline Punch opened");
   await expect(page.locator(".opened-can")).toHaveCSS("opacity", "1");
   await button.press("Enter");
+  await expect(title).toHaveAccessibleName(/pull the tab/i);
   await expect(page.locator(".opened-can")).toHaveCSS("opacity", "0");
   await page.getByRole("button", { name: "Select Mango Loco" }).click();
   await expect(button).toHaveAccessibleName("Open Mango Loco");
