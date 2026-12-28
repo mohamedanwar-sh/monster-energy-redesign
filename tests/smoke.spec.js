@@ -233,7 +233,6 @@ test.describe("homepage smoke", () => {
   test("the desktop shortcut selects the stage and the accent follows the can", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await waitForExperience(page);
-    await expect(page.locator(".hero-product img")).toBeVisible();
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Choose energy" }).click();
     await expect(page).toHaveURL(/#choose-energy$/);
     await expect(page.locator("#choose-energy")).toBeInViewport();
@@ -263,7 +262,7 @@ test.describe("homepage smoke", () => {
     await expect(track).toHaveCSS("animation-play-state", "running");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(track).toHaveCSS("animation-name", "none");
-    await expect(page.locator(".hero-product img")).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".hero-video")).not.toHaveAttribute("src");
     await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
   });
 
@@ -309,22 +308,20 @@ test.describe("homepage smoke", () => {
         hasTouch: touch,
       });
 
-      test("hero cycles in both directions and opens the displayed can", async ({ page }) => {
-        await page.emulateMedia({ reducedMotion: "reduce" });
+      test("hero shows the silent film and headline without product controls", async ({ page }) => {
         await waitForExperience(page);
         const hero = page.getByTestId("hero-section");
-        const next = hero.getByRole("button", { name: "Next flavor" });
-        for (const name of flavors) {
-          await expect(hero.getByRole("link", { name: "View " + name + " in Choose Your Energy" })).toBeVisible();
-          if (touch) await next.tap();
-          else await next.press("Enter");
-        }
-        await expect(hero.locator(".hero-switch strong")).toContainText("Original");
-        await hero.getByRole("button", { name: "Previous flavor" }).click();
-        await expect(hero.locator(".hero-product img")).toHaveAttribute("src", "/images/ultra-paradise.webp");
-        await expect(hero.locator(".hero-composition")).toHaveCSS("animation-name", "none");
-        await hero.getByRole("link", { name: "View Ultra Paradise in Choose Your Energy" }).click();
-        await expectChoice(page, "Ultra Paradise");
+        const film = hero.locator("video");
+        await expect(film).toHaveAttribute("src", "/videos/drift-snap.mp4");
+        await expect(film).toHaveJSProperty("muted", true);
+        await expect(film).toHaveJSProperty("paused", false);
+        await expect(hero.locator("img, button, a")).toHaveCount(0);
+        await expect(page.locator("#behind-the-drift")).toHaveCount(0);
+        await expect(page.locator("#about")).toBeAttached();
+        const intro = await hero.boundingBox();
+        const story = await page.locator("#about").boundingBox();
+        expect(Math.abs(story.y - intro.y - intro.height)).toBeLessThan(2);
+        await expect(hero.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
       });
 
       test("finder displays five cans and transfers the selected flavor", async ({ page }) => {
@@ -434,22 +431,4 @@ test.describe("homepage smoke", () => {
       });
     });
   }
-});
-
-test("silent drift chapters support keyboard selection and reduced motion", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await waitForExperience(page);
-  const story = page.locator("#behind-the-drift");
-  const player = story.locator("video");
-  await expect(player).toHaveJSProperty("muted", true);
-  await expect(player).toHaveJSProperty("paused", true);
-  const sip = story.getByRole("button", { name: "Sip" });
-  await sip.focus();
-  await page.keyboard.press("Enter");
-  await expect(sip).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => player.evaluate(v => v.currentTime)).toBeGreaterThan(2.44);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(player).toHaveCount(0);
-  await story.getByRole("button", { name: "Chase" }).click();
-  await expect(story.getByRole("img")).toHaveAttribute("src", "/videos/posters/drift-2.jpg");
 });
