@@ -1447,3 +1447,19 @@ html.preloader-active body {
     label:active span, a:active { transform: scale(0.96); }
   }
 }
+
+.drift-frame {
+  width: 100%;
+  height: min(54svh, 75vw);
+  object-fit: cover;
+}
+
+@media (max-height: 560px) {
+  #behind-the-drift {
+    gap: 4px;
+    padding-block: 52px 4px;
+  }
+
+  #drift-title { font-size: 1.75rem; }
+  .drift-frame { height: max(120px, calc(100svh - 200px)); }
+}

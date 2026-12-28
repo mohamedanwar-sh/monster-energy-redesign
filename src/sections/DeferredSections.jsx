@@ -1,3 +1,4 @@
+import DriftStory from "./DriftStory";
 import { useState } from "react";
 import Footer from "../components/Footer";
 import BenefitSection from "./BenefitSection";
@@ -34,6 +35,7 @@ const EnergyBand = () => {
 
 const DeferredSections = () => (
   <>
+    <DriftStory />
     <MessageSection />
     <FlavorSection />
     <ChooseEnergySection />

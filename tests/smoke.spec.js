@@ -435,3 +435,21 @@ test.describe("homepage smoke", () => {
     });
   }
 });
+
+test("silent drift chapters support keyboard selection and reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitForExperience(page);
+  const story = page.locator("#behind-the-drift");
+  const player = story.locator("video");
+  await expect(player).toHaveJSProperty("muted", true);
+  await expect(player).toHaveJSProperty("paused", true);
+  const sip = story.getByRole("button", { name: "Sip" });
+  await sip.focus();
+  await page.keyboard.press("Enter");
+  await expect(sip).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => player.evaluate(v => v.currentTime)).toBeGreaterThan(2.44);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(player).toHaveCount(0);
+  await story.getByRole("button", { name: "Chase" }).click();
+  await expect(story.getByRole("img")).toHaveAttribute("src", "/videos/posters/drift-2.jpg");
+});

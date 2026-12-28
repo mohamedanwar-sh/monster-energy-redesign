@@ -157,7 +157,7 @@ const HeroSection = ({ introComplete }) => {
             <a href="#testimonials">Watch reviews</a>
           </div>
 
-          <a href="#about" className="hero-scroll-cue" aria-label="Scroll to brand story">
+          <a href="#behind-the-drift" className="hero-scroll-cue" aria-label="Scroll to Behind the Drift">
             <span>Scroll the drop</span>
             <i aria-hidden="true" />
           </a>
