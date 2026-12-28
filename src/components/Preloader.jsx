@@ -56,9 +56,8 @@ export default function Preloader({ isReady, onExitStart, onComplete }) {
       .set(".intro-veil", { opacity: 1 }, end + 0.04)
       .set(".intro-backdrop", { opacity: 0 }, end + 0.04)
       .to(".intro-frames", { opacity: 0, duration: 0.26, ease: "power2.inOut" }, end + 0.06)
-      .to(".intro-veil", { scale: 1.55, duration: 0.38, ease: "power2.in" }, end + 0.04)
-      .to(".intro-veil", { scale: 12, duration: 0.54, ease: "power3.in" }, end + 0.42)
-      .to(root.current, { opacity: 0, duration: 0.21, ease: "power1.inOut", onComplete }, end + 0.76);
+      .to(".intro-veil", { scale: 14, duration: 0.84, ease: "expo.in" }, end + 0.04)
+      .to(root.current, { opacity: 0, duration: 0.32, ease: "power1.inOut", onComplete }, end + 0.59);
     tl.play();
   }, { scope: root, dependencies: [isReady, reduced] });
 

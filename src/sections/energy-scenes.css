@@ -1,4 +1,4 @@
-.energy-build, .pull-scene {
+.pull-scene {
   --accent: #a6ee16;
   position: relative;
   isolation: isolate;
@@ -13,65 +13,6 @@
   font-weight: 800;
   letter-spacing: .24em;
 }
-.energy-build {
-  height: 100svh;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  background: radial-gradient(ellipse at center, #132008, black 69%);
-}
-.energy-build h2 { position: absolute; top: max(5.5rem, 17%); }
-.build-waves {
-  position: absolute;
-  z-index: -2;
-  width: 116%;
-  height: 70%;
-  color: var(--accent);
-  filter: drop-shadow(0 0 8px #95ff0070);
-  mask-image: linear-gradient(90deg, black 15%, #0002 40% 60%, black 85%);
-}
-.build-splash {
-  position: absolute;
-  inset: 4% -12%;
-  mask-image: linear-gradient(90deg, black 20%, transparent 34% 66%, black 80%);
-  z-index: -1;
-  background: center / contain no-repeat url(/images/original-citrus.webp);
-}
-.build-can { position: absolute; height: 52%; }
-.build-stage { display: grid; place-items: center; width: 100%; }
-.build-line {
-  grid-area: 1 / 1;
-  font-size: min(10vw, 18svh);
-  font-weight: 900;
-  line-height: .9;
-  letter-spacing: -.025em;
-  text-shadow: 0 4px 36px black;
-}
-.build-line strong { display: block; color: var(--accent); font-weight: inherit; font-size: 1.32em; }
-.build-meter {
-  position: absolute;
-  bottom: 12%;
-  width: min(50vw, 24rem);
-  background: #ffffff38;
-}
-.build-meter i { display: block; height: 3px; background: var(--accent); transform-origin: left; }
-@media (max-width: 700px) {
-  .build-line { font-size: 12vw; }
-  .build-line:nth-child(2) { font-size: 10.8vw; }
-  .build-waves { height: 86%; }
-  .build-splash { inset: 0 -25%; }
-  .build-can { height: min(52svh, 80vw); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .energy-build { height: auto; gap: 2rem; padding: 6rem 1rem; }
-  .energy-build h2 { position: static; }
-  .build-stage { gap: 1rem; }
-  .build-line { grid-area: auto; font-size: clamp(1.5rem, 5vw, 4rem); }
-  .build-line strong { display: inline; font-size: inherit; }
-  .build-meter, .build-splash { display: none; }
-  .build-waves { opacity: .35; }
-}
-
 .pull-scene {
   display: grid;
   grid-template-columns: 4fr 5fr;

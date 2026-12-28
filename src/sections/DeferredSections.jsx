@@ -1,10 +1,6 @@
-import MonsterWorld from "./MonsterWorld";
-import EnergyBuild from "./EnergyBuild";
 import { useState } from "react";
 import Footer from "../components/Footer";
-import BenefitSection from "./BenefitSection";
 import ChooseEnergySection from "./ChooseEnergySection";
-import EnergyProfileSection from "./EnergyProfileSection";
 import FlavorSection from "./FlavorSection";
 import FlavorFinder from "./FlavorFinder";
 import MessageSection from "./MessageSection";
@@ -37,13 +33,9 @@ const EnergyBand = () => {
 const DeferredSections = () => (
   <>
     <MessageSection />
-    <EnergyBuild />
     <FlavorSection />
-    <ChooseEnergySection />
-    <EnergyProfileSection />
-    <BenefitSection />
     <FlavorFinder />
-    <MonsterWorld />
+    <ChooseEnergySection />
     <EnergyBand />
     <TestimonialSection />
     <Footer />

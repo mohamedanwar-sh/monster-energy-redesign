@@ -1,223 +1,26 @@
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { SplitText, ScrollTrigger } from "gsap/all";
-import { useRef } from "react";
-import { motion } from "../utils/motion";
+// A continuous ribbon with two peaks framing the type.
+const waves = Array.from({ length: 35 }, (_, index) => {
+  const offset = index / 34;
+  return Array.from({ length: 161 }, (_, i) => {
+    const x = i / 160;
+    const envelope = Math.sin(3 * Math.PI * x) ** 2;
+    const y = Math.sin(x * 24 + offset * 2.7) * (0.12 + envelope) +
+      Math.sin(x * 11 - offset * 3) * 0.4;
+    return (i ? "L" : "M") + i * 10 + "," + (300 + y * 166).toFixed(1);
+  }).join("");
+});
 
-gsap.registerPlugin(SplitText, ScrollTrigger);
-
-const MessageSection = () => {
-  const sectionRef = useRef(null);
-
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  useGSAP(
-    () => {
-      const firstMsgSplit = SplitText.create(".first-message", {
-        type: "words",
-      });
-      const secMsgSplit = SplitText.create(".second-message", {
-        type: "words",
-      });
-      const paragraphSplit = SplitText.create(".message-content p", {
-        type: "words,lines",
-        linesClass: "paragraph-line",
-        aria: "none",
-      });
-
-      if (prefersReducedMotion) {
-        gsap.set(firstMsgSplit.words, { color: "var(--color-white)" });
-        gsap.set(secMsgSplit.words,   { color: "var(--color-white)" });
-        gsap.set(".msg-text-scroll", {
-          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-        });
-        return () => {
-          firstMsgSplit.revert();
-          secMsgSplit.revert();
-          paragraphSplit.revert();
-        };
-      }
-
-      gsap.fromTo(
-        firstMsgSplit.words,
-        { color: "rgba(255,255,255,0.62)" },
-        {
-          color: "var(--color-white)",
-          ease: motion.ease.scrollScrub,
-          stagger: 0.35,
-          scrollTrigger: {
-            trigger: ".first-message",
-            start: "top 70%",
-            end: "bottom 55%",
-            scrub: motion.scrub,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        secMsgSplit.words,
-        { color: "rgba(255,255,255,0.62)" },
-        {
-          color: "var(--color-white)",
-          ease: motion.ease.scrollScrub,
-          stagger: 0.35,
-          scrollTrigger: {
-            trigger: ".second-message",
-            start: "top 80%",
-            end: "bottom 55%",
-            scrub: motion.scrub,
-          },
-        }
-      );
-
-      gsap.to(".msg-text-scroll", {
-        duration: 1,
-        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-        ease: motion.ease.editorialReveal,
-        scrollTrigger: {
-          trigger: ".msg-text-scroll",
-          start: "top 65%",
-          toggleActions: "play none none none",
-        },
-      });
-
-      gsap.from(paragraphSplit.words, {
-        yPercent: 110,
-        rotate: 1.5,
-        autoAlpha: 0,
-        ease: motion.ease.entrance,
-        duration: 0.8,
-        stagger: 0.012,
-        scrollTrigger: {
-          trigger: ".message-content p",
-          start: "top 90%",
-          toggleActions: "play none none none",
-        },
-      });
-
-      return () => {
-        firstMsgSplit.revert();
-        secMsgSplit.revert();
-        paragraphSplit.revert();
-      };
-    },
-    { scope: sectionRef }
-  );
-
+export default function MessageSection() {
   return (
-    <section id="about" ref={sectionRef} className="message-content">
-
-      {/* ── Background texture ─────────────────────────────────────────
-          Layer order (bottom → top):
-          1. black base (from .message-content in globals)
-          2. texture image  — opacity raised so it actually shows
-          3. thin dark gradient — only darkens edges, not the centre
-      ──────────────────────────────────────────────────────────────── */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        {/* Texture — opacity 50% mobile / 45% desktop so it's clearly visible */}
-          <img
-            src="/images/texture.webp"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover opacity-50 md:opacity-45"
-            style={{ mixBlendMode: "luminosity" }}   /* keeps it desaturated on black bg */
-          />
-        {/* Subtle vignette — only dims edges, centre stays bright */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.55) 100%)",
-          }}
-        />
+    <section id="about" className="manifesto">
+      <svg viewBox="0 0 1600 600" preserveAspectRatio="none" aria-hidden="true">
+        {waves.map(d => <path key={d} d={d} />)}
+      </svg>
+      <div className="msg-wrapper">
+        <p>It starts with a sip.</p>
+        <h2>You feel it <em>building.</em></h2>
+        <a href="#flavors" className="message-next-link">Explore the lineup ↓</a>
       </div>
-
-      {/* ── Green top edge ──────────────────────────────────────────── */}
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-monster-green z-10" />
-
-      {/* ── Main content ────────────────────────────────────────────── */}
-      <div className="container mx-auto flex justify-center items-center
-                      py-16 md:py-20 px-4 md:px-0 relative z-10">
-        <div className="w-full h-full">
-
-          <div className="msg-wrapper">
-
-            {/* First headline */}
-            <h2
-              className="first-message
-                         2xl:max-w-4xl md:max-w-2xl max-w-[85vw]
-                         text-center"
-              style={{ color: "rgba(255,255,255,0.62)" }}
-            >
-              Born to be wild and
-            </h2>
-
-            {/* "Unleash the Beast" scrolling band */}
-            <div
-              style={{ clipPath: "polygon(0 0, 0 0, 0 100%, 0% 100%)" }}
-              className="msg-text-scroll"
-            >
-              <div
-                className="px-4 md:px-8 py-2 border-[3px] md:border-[.5vw] border-black"
-                style={{ backgroundColor: "var(--color-monster-green)" }}
-              >
-                <h2
-                  style={{ color: "var(--color-black)" }}
-                >
-                  Unleash the Beast
-                </h2>
-              </div>
-            </div>
-
-            {/* Second headline */}
-            <h2
-              className="second-message
-                         2xl:max-w-7xl md:max-w-4xl max-w-[85vw]
-                         text-center"
-              style={{ color: "rgba(255,255,255,0.62)" }}
-            >
-              fuel every drop of raw energy within you
-            </h2>
-
-          </div>
-
-          {/* Paragraph */}
-          <div className="flex justify-center items-center mt-8 md:mt-12">
-            <div className="max-w-md px-5 md:px-10 flex flex-col justify-center items-center">
-              <p
-                className="text-center text-base md:text-lg leading-relaxed font-body"
-                style={{ color: "var(--color-monster-gray)" }}
-              >
-                Monster Energy delivers a big, bad buzz — born from athletes,
-                artists, and rebels who refuse to slow down. One sip. Unstoppable.
-              </p>
-              <a href="#flavors" className="message-next-link">
-                Explore the lineup
-              </a>
-            </div>
-          </div>
-
-          {/* Glow dot */}
-          <div
-            className="absolute left-1/2 -translate-x-1/2 bottom-6 md:bottom-12 w-1 h-1 rounded-full"
-            style={{
-              backgroundColor: "var(--color-monster-green)",
-              boxShadow: "0 0 24px 8px rgba(124,183,1,0.5)",
-            }}
-          />
-
-        </div>
-      </div>
-
-      {/* ── Green bottom edge ───────────────────────────────────────── */}
-      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-monster-green z-10" />
-
     </section>
   );
-};
-
-export default MessageSection;
+}

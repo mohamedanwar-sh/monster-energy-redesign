@@ -35,14 +35,9 @@ const TestimonialSection = () => {
       const titleOne = q(".first-title");
       const titleTwo = q(".sec-title");
       const titleThree = q(".third-title");
-      const videoCards = q(".vd-card");
-      const pinBox = q(".pin-box")[0];
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      if (reduceMotion) {
-        gsap.set(videoCards, { autoAlpha: 1, yPercent: 0, scale: 1 });
-        return;
-      }
+      if (reduceMotion) return;
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -69,52 +64,18 @@ const TestimonialSection = () => {
           "<"
         );
 
-      if (!isDesktop) {
-        gsap.fromTo(videoCards, {
-          yPercent: 12,
-          autoAlpha: 0,
-          scale: 0.96,
-        }, {
-          yPercent: 0,
-          autoAlpha: 1,
-          scale: 1,
-          stagger: 0.08,
-          duration: 0.7,
-          ease: motion.ease.entrance,
-          scrollTrigger: {
-            trigger: pinBox,
-            start: "top 75%",
-            toggleActions: "play none none none",
-          },
-        });
-        return;
-      }
-
-      const pinTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "center center",
-          end: "+=50%",
-          scrub: motion.scrub,
-          pin: true,
-          anticipatePin: 1,
-        },
-      });
-
-      pinTl.fromTo(videoCards, {
-        yPercent: 12,
-        autoAlpha: 1,
-        scale: 0.92,
-      }, {
-        yPercent: 0,
-        autoAlpha: 1,
-        scale: 1,
-        stagger: 0.08,
-        ease: motion.ease.scrollScrub,
-      });
     },
     { dependencies: [isDesktop], scope: sectionRef, revertOnUpdate: true }
   );
+
+  const stepReviews = (direction) => {
+    const row = sectionRef.current.querySelector(".pin-box");
+    const [first, second] = row.children;
+    const end = row.scrollWidth - row.clientWidth;
+    if (direction < 0 && row.scrollLeft <= 1) row.scrollTo({ left: end });
+    else if (direction > 0 && row.scrollLeft >= end - 1) row.scrollTo({ left: 0 });
+    else row.scrollBy({ left: direction * (second.offsetLeft - first.offsetLeft) });
+  };
 
   const handlePlay = (index) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -215,9 +176,9 @@ const TestimonialSection = () => {
         style={{ backgroundColor: "black" }}
       >
         <h2 className="testimonial-title-stack flex flex-col xl:flex-row items-center pointer-events-none">
-          <span className="text-white first-title">What's</span>{" "}
-          <span className="sec-title">Everyone</span>{" "}
-          <span className="text-white third-title">Talking</span>
+          <span className="text-white first-title">What</span>{" "}
+          <span className="sec-title">fans</span>{" "}
+          <span className="text-white third-title">say</span>
         </h2>
 
         <p className="testimonial-helper">
@@ -290,6 +251,10 @@ const TestimonialSection = () => {
                 </div>
             </button>
           ))}
+        </div>
+        <div className="flex gap-3">
+          <button aria-label="Previous review" onClick={() => stepReviews(-1)}>←</button>
+          <button aria-label="Next review" onClick={() => stepReviews(1)}>→</button>
         </div>
       </section>
 

@@ -1,3 +1,4 @@
+import "./energy-scenes.css";
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -144,7 +145,7 @@ export default function PullTab({ flavor, reduced }) {
         </button>
       </div>
       <span className="sr-only" role="status">{opened ? flavor.name + " opened" : ""}</span>
-      <a className="pull-next" href="#energy-profile">Compare the energy profile ↓</a>
+      <a className="pull-next" href="#testimonials">Watch reviews ↓</a>
     </section>
   );
 }

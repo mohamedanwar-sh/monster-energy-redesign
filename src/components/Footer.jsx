@@ -3,7 +3,7 @@ const Footer = () => {
     { label: "About Us", href: "#about" },
     { label: "Careers", href: "https://www.monsterenergy.com/en-us/careers/" },
     { label: "Sustainability", href: "https://www.monsterenergy.com/en-us/sustainability/" },
-    { label: "Energy Drink Info", href: "#energy-profile" },
+    { label: "Find Your Monster", href: "#finder" },
     { label: "Monster Army", href: "https://www.monsterarmy.com/" },
   ];
 
@@ -35,28 +35,14 @@ const Footer = () => {
       className="bg-black text-white pt-3 pb-6 px-6 md:px-12 lg:px-20"
       data-testid="site-footer"
     >
-      <div className="max-w-[1400px] mx-auto mb-14 border-y border-[#1e1e1e] py-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-monster-green text-sm font-black uppercase tracking-[0.22em] mb-2">
-            Keep the energy moving
-          </p>
-          <h2 className="text-4xl md:text-5xl font-black uppercase leading-none">
-            Find your next Monster mode.
-          </h2>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="#choose-energy"
-            className="min-h-12 inline-flex items-center justify-center border border-monster-green bg-monster-green px-5 text-sm font-black uppercase tracking-[0.14em] text-black transition-colors duration-200 hover:bg-transparent hover:text-white"
-          >
-            Choose energy
-          </a>
-          <a
-            href="#top"
-            className="min-h-12 inline-flex items-center justify-center border border-white/25 px-5 text-sm font-black uppercase tracking-[0.14em] text-white transition-colors duration-200 hover:border-monster-green hover:text-monster-green"
-          >
-            Back to top
-          </a>
+      <div className="finale" onPointerMove={({ currentTarget, clientX, pointerType }) => {
+        if (pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        currentTarget.style.setProperty("--spot", (clientX - currentTarget.getBoundingClientRect().left) + "px");
+      }}>
+        <h2>Still <em>thirsty?</em></h2>
+        <div className="flex flex-wrap justify-center gap-3">
+          <a href="#choose-energy" className="inline-flex min-h-12 items-center bg-monster-green px-4 text-black">Choose energy</a>
+          <a href="#top" className="inline-flex min-h-12 items-center border px-4">Back to top ↑</a>
         </div>
       </div>
 

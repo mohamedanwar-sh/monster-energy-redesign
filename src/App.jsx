@@ -116,9 +116,6 @@ const App = () => {
 
       nestedFrame = window.requestAnimationFrame(() => {
         ScrollTrigger.refresh();
-        if (window.location.hash === "#world") {
-          document.getElementById("world")?.scrollIntoView({ behavior: "instant" });
-        }
       });
     });
 
