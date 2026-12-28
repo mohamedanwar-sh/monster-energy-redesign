@@ -982,38 +982,3 @@ html:has(#finder[open]) { overflow: hidden; }
     label:active span, a:active { transform: scale(0.96); }
   }
 }
-
-/* Alternate race countdown */
-[data-intro="grid"] :is(.intro-frames, .intro-veil) { display: none; }
-.race-stage {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: min(94vw, 104svh);
-  aspect-ratio: 1.38;
-  background: radial-gradient(ellipse closest-side, #acff164d, transparent);
-}
-.race-dial {
-  position: absolute;
-  width: 71%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: repeating-conic-gradient(#ffffff66 0 .3deg, transparent .3deg 3deg),
-    conic-gradient(var(--lime) 16%, transparent 16% 50%, var(--lime) 50% 66%, transparent 66%);
-  mask: radial-gradient(closest-side, transparent 91%, black 92% 92.5%, transparent 93% 95%, black 96%);
-}
-.race-count {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 34% 1fr;
-  align-items: center;
-  justify-items: center;
-  width: 100%;
-  font: 700 min(51vw, 55svh)/1 var(--font-display);
-  color: var(--lime);
-}
-.race-count img { width: 75%; max-height: 56svh; object-fit: contain; }
-.race-reel { overflow: hidden; height: 1em; }
-.race-reel span { display: block; text-align: center; }
-.race-lights { position: absolute; top: 105%; display: flex; gap: 6px; transform: skew(-18deg); }
-.race-lights i { width: clamp(32px, 5vw, 76px); height: 7px; background: #333; }
