@@ -163,6 +163,12 @@ test.describe("homepage smoke", () => {
     await expect(page.locator("#choose-energy")).toBeFocused();
 
     await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#finder a")).toBeFocused();
+    for (const choice of ["Classic", "Any"]) {
+      await page.keyboard.press("Shift+Tab");
+      await expect(page.getByRole("radio", { name: choice })).toBeFocused();
+    }
+    await page.keyboard.press("Shift+Tab");
     await expect(page.getByRole("link", { name: "Choose Ultra Paradise" })).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(page.getByRole("link", { name: "Choose Pipeline Punch" })).toBeFocused();
@@ -249,7 +255,7 @@ test.describe("homepage smoke", () => {
         getComputedStyle(button).backgroundColor === getComputedStyle(button.closest("section").querySelector(".choose-energy-kicker")).color
       )).toBe(true);
     }
-    await expect(page.getByText("Concept visualization, not product data")).toBeVisible();
+    await expect(page.locator(".choose-energy-next")).toHaveAttribute("href", "#pull-tab");
     await expect.poll(() => page.locator(".nav-progress").evaluate((line) => line.getBoundingClientRect().width)).toBeGreaterThan(0);
   });
 
@@ -433,32 +439,18 @@ test.describe("homepage smoke", () => {
   }
 });
 
-test("the buildup follows scroll and leads to the lineup", async ({ page }) => {
+test("the short brand message leads straight to flavors", async ({ page }) => {
   await waitForExperience(page);
-  const build = page.locator("#energy-build");
-  await expect(build.locator(".build-line")).toHaveCount(4);
-  await build.evaluate(el => window.scrollTo({
-    top: el.getBoundingClientRect().top + window.scrollY + innerHeight * 1.4,
-    behavior: "instant",
-  }));
-  await expect(build.locator(".build-line").nth(2)).toHaveCSS("opacity", "1");
-  await expect(build).toBeInViewport({ ratio: 0.95 });
+  await page.locator(".message-next-link").press("Enter");
+  await expect(page).toHaveURL(/#flavors$/);
+  await expect(page.locator("#flavors")).toBeInViewport();
 });
 
-test("the film enters the claw and reveals all five cans on scroll", async ({ page }) => {
+test("scrolling leaves the film without a second pinned claw", async ({ page }) => {
   await waitForExperience(page);
-  const scroll = fraction => page.evaluate(fraction => window.scrollTo({
-    top: innerHeight * 1.45 * fraction, behavior: "instant",
-  }), fraction);
-  await scroll(0.46);
-  await expect(page.locator(".claw-curtain")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".hero-video")).toHaveJSProperty("paused", false);
-  await scroll(1);
-  await expect(page.locator(".claw-lineup span")).toHaveCount(5);
-  await expect(page.locator(".claw-lineup")).toHaveCSS("opacity", "1");
-  await scroll(0);
-  await expect(page.locator(".hero-copy")).toHaveCSS("opacity", "1");
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: "instant" }));
+  await expect(page.locator("#about")).toBeInViewport();
+  await expect(page.locator(".hero-copy")).not.toBeInViewport();
   await expect(page.locator(".claw-transition")).toHaveCount(0);
 });
 
@@ -503,8 +495,7 @@ test.describe("touch reveal", () => {
   test("tap reveals the pick without requiring a hold or motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForExperience(page);
-    await expect(page.locator("#energy-build .build-can")).toHaveCount(0);
-    await expect(page.locator("#energy-build .build-line").last()).toBeVisible();
+    await expect(page.locator("#about h2")).toBeVisible();
     for (const name of flavors) {
       await page.getByRole("button", { name: "Select " + name, exact: true }).tap();
       await page.locator(".choose-energy-next").tap();
@@ -547,27 +538,22 @@ test("reduced motion bypasses the intro shots and keeps the film paused", async 
   expect(shots).toEqual([]);
 });
 
-test("World picks change the film links and replay the chosen claw covers", async ({ page }) => {
-  await page.goto("/#world");
-  await expect(page.locator(".preloader")).toHaveCount(0);
-  const world = page.locator("#world");
-  await expect(world).toBeInViewport();
-  const covers = [];
-  for (const card of await world.locator("article").all()) {
-    const link = card.getByRole("link");
-    const first = await link.getAttribute("href");
-    await card.getByRole("button").last().click();
-    await expect(link).not.toHaveAttribute("href", first);
-    await expect(link).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=/);
-    covers.push(await link.locator("img").getAttribute("src"));
-  }
-  expect(covers).toHaveLength(3);
-  await world.getByRole("link", { name: /Preview intro/i }).click();
-  await expect(page).toHaveURL(/\?mix=BBB$/);
-  await expect(page.locator(".intro-cut img")).toHaveCount(3);
-  expect(await page.locator(".intro-cut img").evaluateAll(images => images.map(img => img.getAttribute("src")))).toEqual(covers);
-  await expect(page.locator(".preloader")).toHaveCount(0);
-  await expect(page.locator(".hero-video")).toHaveAttribute("src", "/videos/drift-snap.mp4");
+test("product journey has working links and returns to the film", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await waitForExperience(page);
+  await expect(page.locator("footer")).toBeAttached();
+  await expect(page.locator("#world, #energy-build, #energy-profile")).toHaveCount(0);
+  expect(await page.locator("section[id]").evaluateAll(nodes => nodes.map(n => n.id)))
+    .toEqual(["top", "about", "flavors", "finder", "choose-energy", "pull-tab", "testimonials"]);
+  expect(await page.locator('a[href^="#"]').evaluateAll(links =>
+    links.map(a => a.hash).filter(hash => !document.getElementById(hash.slice(1)))
+  )).toEqual([]);
+  await page.locator(".pull-next").press("Enter");
+  await expect(page.locator("#testimonials")).toBeInViewport();
+  await page.getByRole("button", { name: "Next review" }).press("Enter");
+  await expect.poll(() => page.locator(".pin-box").evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.locator('footer a[href="#top"]').press("Enter");
+  await expect(page.locator("#top")).toBeFocused();
 });
 
 test("silent motion preview opens directly onto the playing hero", async ({ page }) => {
