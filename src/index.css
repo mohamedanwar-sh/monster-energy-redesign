@@ -225,7 +225,9 @@ body::-webkit-scrollbar {
   }
   .msg-wrapper {
     @apply grid justify-items-center gap-6;
-    p { @apply text-sm font-bold tracking-[.24em]; }
+    h2 { display: grid; place-items: center; }
+    h2 > span { grid-area: 1 / 1; }
+    .story-beat { visibility: hidden; font-size: .85em; }
     a { @apply inline-flex items-center border bg-black px-5 text-sm; }
   }
   .finale {
@@ -598,13 +600,6 @@ body::-webkit-scrollbar {
       .band-track { width: 100%; text-align: center; white-space: normal; font-size: clamp(1.25rem, 4vw, 3rem); }
       .band-track span span { white-space: nowrap; }
     }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .choose-energy-copy h2 span { animation: mood-in .36s ease-out; }
-  }
-  @keyframes mood-in {
-    from { opacity: .35; transform: translateY(.18em); }
   }
 
   @keyframes marquee {

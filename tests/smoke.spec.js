@@ -243,8 +243,8 @@ test.describe("homepage smoke", () => {
       await option.click();
       await expect(option).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator(".choose-energy-details h3")).toHaveText(name);
-      const moods = ["Late night", "Gym time", "Pre-game", "Tropical", "Chill out"];
-      await expect(page.locator(".choose-energy-copy h2 span")).toHaveText(moods[flavors.indexOf(name)] + ".");
+      await expect(page.locator(".choose-energy-copy h2")).toHaveText("Choose your energy.");
+      await expect(page.locator(".choose-energy-kicker")).toHaveText("0" + (flavors.indexOf(name) + 1) + " / 05");
       // Both cans are present during the crossfade. Check the settled state.
       const stage = page.locator(".choose-energy-stage");
       await expect(stage.getByRole("img", { name, exact: true })).toHaveCSS("opacity", "1");
@@ -418,10 +418,9 @@ test.describe("homepage smoke", () => {
           const name = await card.locator("h3").boundingBox();
           expect(can.y + can.height).toBeLessThan(name.y);
         }
-        const [first, band, last] = await page.locator(".msg-wrapper > *").evaluateAll(
+        const [band, last] = await page.locator(".msg-wrapper > *").evaluateAll(
           (nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()),
         );
-        expect(first.bottom).toBeLessThan(band.top);
         expect(band.bottom).toBeLessThan(last.top);
         expect(band.left).toBeGreaterThanOrEqual(0);
         expect(band.right).toBeLessThanOrEqual(width);
@@ -441,6 +440,18 @@ test.describe("homepage smoke", () => {
       });
     });
   }
+});
+
+test("two short beats give way to the final headline without pinning", async ({ page }) => {
+  await waitForExperience(page);
+  await page.locator("#about").evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const beats = page.locator(".story-beat");
+  await expect(beats.first()).toBeVisible();
+  await expect(beats.last()).toBeVisible();
+  await expect(beats.first()).toBeHidden();
+  await expect(page.locator(".story-end")).toHaveCSS("opacity", "1");
+  await expect(beats.last()).toBeHidden();
+  await expect(page.locator(".message-next-link")).toBeInViewport();
 });
 
 test("the short brand message leads straight to flavors", async ({ page }) => {
@@ -499,7 +510,8 @@ test.describe("touch reveal", () => {
   test("tap reveals the pick without requiring a hold or motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForExperience(page);
-    await expect(page.locator("#about h2")).toBeVisible();
+    await expect(page.locator(".story-end")).toBeVisible();
+    await expect(page.locator(".story-beat:visible")).toHaveCount(0);
     for (const name of flavors) {
       await page.getByRole("button", { name: "Select " + name, exact: true }).tap();
       await page.locator(".choose-energy-next").tap();
