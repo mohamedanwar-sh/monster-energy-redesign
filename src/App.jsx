@@ -137,7 +137,7 @@ const App = () => {
       >
         <NavBar />
 
-        <HeroSection />
+        <HeroSection introComplete={!showPreloader} />
 
         <Suspense fallback={null}>
           <DeferredSections />

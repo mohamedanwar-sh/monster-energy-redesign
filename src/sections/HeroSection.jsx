@@ -7,7 +7,7 @@ import { motion } from "../utils/motion";
 import { flavorlists } from "../constants";
 import { selectFlavor } from "../utils/selectFlavor";
 
-const HeroSection = () => {
+const HeroSection = ({ introComplete }) => {
   const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
   const [index, setIndex] = useState(0);
   const flavor = flavorlists[index];
@@ -98,13 +98,12 @@ const HeroSection = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    if (reduceMotion) {
+    if (reduceMotion || !introComplete) {
       video.pause();
       return;
     }
-    video.load();
     video.play().catch(() => {});
-  }, [shouldLoadVideo, reduceMotion]);
+  }, [shouldLoadVideo, reduceMotion, introComplete]);
 
   return (
     <section id="top" ref={sectionRef} className="bg-main-bg" data-testid="hero-section">
@@ -122,22 +121,16 @@ const HeroSection = () => {
 
           <video
             ref={videoRef}
-            autoPlay={!reduceMotion}
+            autoPlay={introComplete && !reduceMotion}
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="auto"
             poster="/videos/posters/zaza-poster.webp"
-            className="hero-video absolute top-0 h-full object-cover"
+            className="hero-video absolute inset-0 h-full w-full object-cover"
             aria-label="Monster Energy hero video"
-          >
-            {shouldLoadVideo && !reduceMotion && (
-              <>
-                <source src="/videos/zaza.webm" type="video/webm" />
-                <source src="/videos/zaza.mp4" type="video/mp4" />
-              </>
-            )}
-          </video>
+            src={shouldLoadVideo && !reduceMotion ? "/videos/drift-snap.mp4" : undefined}
+          />
 
           {/* vignette — darkens edges only, centre stays bright */}
           <div
