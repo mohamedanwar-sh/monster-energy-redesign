@@ -1,4 +1,4 @@
-import Unleash from "./Unleash";
+import PullTab from "./PullTab";
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { useMediaQuery } from "react-responsive";
@@ -127,13 +127,13 @@ const ChooseEnergySection = () => {
               ))}
             </div>
 
-            <a href="#unleash" className="choose-energy-next">
-              Unleash your pick ↓
+            <a href="#pull-tab" className="choose-energy-next">
+              Pull the tab ↓
             </a>
           </div>
         </div>
       </section>
-      <Unleash key={selectedFlavor.name + reduceMotion} flavor={selectedFlavor} reduced={reduceMotion} />
+      <PullTab key={selectedFlavor.name + reduceMotion} flavor={selectedFlavor} reduced={reduceMotion} />
     </>
   );
 };

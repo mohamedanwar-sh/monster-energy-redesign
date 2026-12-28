@@ -445,46 +445,59 @@ test("the buildup follows scroll and leads to the lineup", async ({ page }) => {
   await expect(build).toBeInViewport({ ratio: 0.95 });
 });
 
-test("charge, cancel, release and switch the selected flavor", async ({ page }) => {
+test("the film enters the claw and reveals all five cans on scroll", async ({ page }) => {
+  await waitForExperience(page);
+  const scroll = fraction => page.evaluate(fraction => window.scrollTo({
+    top: innerHeight * 1.45 * fraction, behavior: "instant",
+  }), fraction);
+  await scroll(0.46);
+  await expect(page.locator(".claw-curtain")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".hero-video")).toHaveJSProperty("paused", false);
+  await scroll(1);
+  await expect(page.locator(".claw-lineup span")).toHaveCount(5);
+  await expect(page.locator(".claw-lineup")).toHaveCSS("opacity", "1");
+  await scroll(0);
+  await expect(page.locator(".hero-copy")).toHaveCSS("opacity", "1");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".claw-transition")).toHaveCount(0);
+});
+
+test("open by keyboard, reset and change the selected flavor", async ({ page }) => {
   await waitForExperience(page);
   await page.getByRole("button", { name: "Select Pipeline Punch" }).click();
-  const button = page.locator(".charge-button");
-  await button.focus();
-  await page.keyboard.down("Space");
-  await expect(button).toHaveAttribute("data-phase", "charging");
-  await page.keyboard.press("Escape");
-  await page.keyboard.up("Space");
-  await expect(button).toHaveAttribute("data-phase", "idle");
-  await page.keyboard.down("Space");
-  await expect(button).toHaveAttribute("data-phase", "ready");
-  await page.keyboard.up("Space");
-  await expect(page.locator("#unleash [role=status]")).toHaveText("Pipeline Punch unleashed");
-  await expect(button.locator(".charge-can")).toHaveCSS("opacity", "1");
+  const button = page.locator(".tab-handle");
+  await button.press("Space");
+  await expect(page.locator("#pull-tab [role=status]")).toHaveText("Pipeline Punch opened");
+  await expect(page.locator(".opened-can")).toHaveCSS("opacity", "1");
   await button.press("Enter");
-  await expect(button.locator(".charge-can")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".opened-can")).toHaveCSS("opacity", "0");
   await page.getByRole("button", { name: "Select Mango Loco" }).click();
-  await expect(button).toHaveAccessibleName("Unleash Mango Loco");
+  await expect(button).toHaveAccessibleName("Open Mango Loco");
 });
 
 test.describe("touch reveal", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  test("releasing a long touch reveals the can and a tap resets it", async ({ page }) => {
+  test("a short pull cancels, a full pull opens, and a tap resets", async ({ page }) => {
     await waitForExperience(page);
-    const button = page.locator(".charge-button");
+    const button = page.locator(".tab-handle");
     await button.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
     const box = await button.boundingBox();
     const client = await page.context().newCDPSession(page);
-    await client.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
-    });
-    await expect(button).toHaveAttribute("data-phase", "ready");
-    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await expect(button.locator(".charge-can")).toHaveCSS("opacity", "1");
+    const pull = async distance => {
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height * 0.75;
+      await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - distance }] });
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await pull(18);
+    await expect(button).toHaveAttribute("data-open", "false");
+    await pull(90);
+    await expect(page.locator(".opened-can")).toHaveCSS("opacity", "1");
     await button.tap();
-    await expect(button).toHaveAttribute("data-phase", "idle");
+    await expect(button).toHaveAttribute("data-open", "false");
     await button.tap();
-    await expect(button).toHaveAttribute("data-phase", "revealed");
+    await expect(button).toHaveAttribute("data-open", "true");
   });
 
   test("tap reveals the pick without requiring a hold or motion", async ({ page }) => {
@@ -495,10 +508,10 @@ test.describe("touch reveal", () => {
     for (const name of flavors) {
       await page.getByRole("button", { name: "Select " + name, exact: true }).tap();
       await page.locator(".choose-energy-next").tap();
-      const button = page.locator(".charge-button");
+      const button = page.locator(".tab-handle");
       await button.tap();
-      await expect(button.locator(".charge-can")).toHaveCSS("opacity", "1");
-      await expect(page.locator("#unleash [role=status]")).toHaveText(name + " unleashed");
+      await expect(page.locator(".opened-can")).toHaveCSS("opacity", "1");
+      await expect(page.locator("#pull-tab [role=status]")).toHaveText(name + " opened");
     }
   });
 });
