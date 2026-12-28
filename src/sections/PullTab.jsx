@@ -5,37 +5,43 @@ import gsap from "gsap";
 import { motion } from "../utils/motion";
 
 // Draw both jets on one transparent surface, only while the tab is opening.
-function addSpray(timeline, canvas) {
+function addSpray(timeline, canvas, can) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const accent = getComputedStyle(canvas).color;
+  // Can height is 85% of the stage; canvas width is 165% in both axes.
+  const halfCan = 500 * 85 / 165;
   const drops = Array.from({ length: 145 }, (_, i) => {
     const fine = i % 3 !== 0;
-    const angle = (i % 2 ? 1 : -1) * (0.15 + Math.random() * 1.35);
-    const speed = 360 + Math.random() * 620;
+    const angle = (i % 2 ? 1 : -1) * (0.28 + Math.random() * 0.88);
+    const speed = 420 + Math.random() * 420;
     return {
       dx: Math.sin(angle) * speed, dy: -Math.cos(angle) * speed,
       delay: (fine ? 0 : 0.11) + Math.random() * 0.08,
-      radius: fine ? 0.9 + Math.random() * 2 : 3 + Math.random() * 5,
-      life: 0.54 + Math.random() * 0.38,
+      radius: fine ? 0.9 + Math.random() * 2 : 2.5 + Math.random() * 3,
+      life: 0.38 + Math.random() * 0.31,
     };
   });
   const clock = { time: 0 };
   timeline.to(clock, {
-    time: 1.15, duration: 1.15, ease: "none",
+    time: 0.9, duration: 0.9, ease: "none",
     onUpdate() {
       ctx.clearRect(0, 0, 1000, 1000);
+      const radiusToRim = halfCan * gsap.getProperty(can, "scaleX");
+      const tilt = gsap.getProperty(can, "rotation") * Math.PI / 180;
+      const rimX = 500 + Math.sin(tilt) * radiusToRim;
+      const rimY = 500 - Math.cos(tilt) * radiusToRim;
       for (const { dx, dy, delay, radius, life } of drops) {
         const t = clock.time - delay;
         if (t <= 0 || t >= life) continue;
-        const x = 500 + dx * t;
-        const y = 385 + dy * t + 890 * t * t;
-        const fade = Math.min(1, (life - t) * 4, (500 - Math.hypot(x - 500, y - 500)) / 70);
+        const x = rimX + dx * t;
+        const y = rimY + dy * t + 890 * t * t;
+        const fade = Math.min(1, (rimY - y) / 28, (life - t) * 6, (500 - Math.hypot(x - 500, y - 500)) / 70);
         if (fade <= 0) continue;
         ctx.globalAlpha = fade * 0.85;
         ctx.fillStyle = accent;
         ctx.beginPath();
-        ctx.ellipse(x, y, radius * (1 + 1.7 * Math.exp(-7 * t)), radius, Math.atan2(dy + 1780 * t, dx), 0, Math.PI * 2);
+        ctx.ellipse(x, y, radius * (1 + 0.85 * Math.exp(-7 * t)), radius, Math.atan2(dy + 1780 * t, dx), 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "white";
         ctx.beginPath();
@@ -43,7 +49,7 @@ function addSpray(timeline, canvas) {
         ctx.fill();
       }
     },
-  }, 0);
+  }, 0.08);
 }
 
 function Lid() {
@@ -97,9 +103,10 @@ export default function PullTab({ flavor, reduced }) {
         { scale: 1, opacity: 0.9, duration: 0.14 }, 0)
       .to(".soda-wave", { scale: 1.4, opacity: 0.28, duration: 0.68 }, 0.14)
       .fromTo(".can-art", { scale: 0.1, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.66 }, 0.04)
-      .fromTo(".opened-can", { scale: 0.14, rotation: -28, opacity: 0 },
-        { scale: 1, rotation: 7, opacity: 1, duration: 0.76, ease: "back.out(1.3)" }, 0.08);
-    addSpray(reveal.current, root.current.querySelector(".soda-spray"));
+      .set(".opened-can", { opacity: 1 }, 0.08)
+      .fromTo(".opened-can", { scale: 0.14, rotation: -28 },
+        { scale: 1, rotation: 7, duration: 0.76, ease: "back.out(1.3)" }, 0.08);
+    addSpray(reveal.current, root.current.querySelector(".soda-spray"), root.current.querySelector(".opened-can"));
   }, { scope: root, dependencies: [reduced], revertOnUpdate: true });
 
   function open() {
@@ -160,7 +167,10 @@ export default function PullTab({ flavor, reduced }) {
       style={{ "--accent": flavor.accent }}>
       <div className="pull-copy">
         <p className="scene-label">{flavor.name}</p>
-        <h2 id="pull-title">Pull <em>the tab.</em></h2>
+        <h2 id="pull-title">
+          <span aria-hidden={opened}>Pull <em>the tab.</em></span>
+          <span aria-hidden={!opened}>Beast <em>unleashed.</em></span>
+        </h2>
         <a href="#choose-energy">Change flavor ↑</a>
       </div>
       <div className="pull-stage">

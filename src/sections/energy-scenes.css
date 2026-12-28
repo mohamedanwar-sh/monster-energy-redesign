@@ -28,6 +28,17 @@
   margin: 1.25rem 0;
   letter-spacing: -.03em;
 }
+/* Reserve the same space for both messages so opening never moves the tab. */
+#pull-title { display: grid; }
+#pull-title span { grid-area: 1 / 1; align-self: center; }
+#pull-title span:last-child { font-size: .74em; }
+#pull-title [aria-hidden="true"] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  #pull-title [aria-hidden="false"] { animation: pull-title-in .26s ease-out; }
+  @keyframes pull-title-in {
+    from { opacity: 0; transform: translateY(.1em); }
+  }
+}
 .pull-scene em { display: block; font-style: normal; color: var(--accent); }
 .pull-scene a, #tab-hint {
   display: inline-flex;
@@ -148,8 +159,7 @@
 .soda-spray {
   width: 165%;
   max-width: none;
-  z-index: 1;
-  mask-image: radial-gradient(closest-side, transparent 10%, black 30%);
+  mask-image: radial-gradient(closest-side, transparent 6%, black 22%);
 }
 .opened-can, .can-art { opacity: 0; object-fit: contain; }
 .can-art { width: 122%; max-width: none; }
