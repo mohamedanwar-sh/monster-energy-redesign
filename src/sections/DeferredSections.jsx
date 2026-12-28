@@ -1,3 +1,4 @@
+import MonsterWorld from "./MonsterWorld";
 import EnergyBuild from "./EnergyBuild";
 import { useState } from "react";
 import Footer from "../components/Footer";
@@ -42,6 +43,7 @@ const DeferredSections = () => (
     <EnergyProfileSection />
     <BenefitSection />
     <FlavorFinder />
+    <MonsterWorld />
     <EnergyBand />
     <TestimonialSection />
     <Footer />

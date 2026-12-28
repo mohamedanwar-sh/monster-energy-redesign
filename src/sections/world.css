@@ -1,0 +1,39 @@
+.world {
+  --acid: #acfa11;
+  padding: clamp(5rem,9vw,10rem) 5vw;
+  background: #080808;
+  scroll-margin-top: 4rem;
+}
+.world-header, .world article h3 { display:flex; justify-content:space-between; align-items:end; gap:1rem; }
+.world h2, .world h3 {
+  font-weight: 900;
+  font-size: min(7vw,7rem);
+  line-height: .94;
+  text-transform: uppercase;
+  letter-spacing: -.03em;
+}
+.world em, .world h3 span { font-style: normal; color:var(--acid); }
+.world p { max-width: 21rem; color:#ddd; font: 500 1.05rem/1.45 var(--font-body); }
+.world-films { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2vw; margin:3rem auto; }
+.world article { display:flex; flex-direction:column; justify-content:space-between; }
+.world h3 { font-size:clamp(2rem,3.8vw,4.3rem); margin:1rem 0 .45rem; }
+.world-photo { position:relative; overflow:hidden; aspect-ratio: 16/9; }
+.world-photo img { width:100%; height:100%; object-fit:cover; }
+.world-photo span { position:absolute; bottom:0; left:0; background:var(--acid); color:black; padding:.75rem 1.15rem; }
+.world article a:is(:hover,:focus-visible) h3 { color:var(--acid); }
+.world [role=group] { display:flex; gap:.5rem; margin-top:1.2rem; }
+.world button { display:flex; align-items:center; justify-content:center; gap:1rem; flex:1; min-height:52px; border:1px solid #555; font-size:1.2rem; font-weight:800; cursor:pointer; }
+.world button img { width:3rem; }
+.world button[aria-pressed=true], .world-replay { background:var(--acid); color:black; border-color:var(--acid); }
+.world button:hover { border-color:white; }
+.world-replay { display:flex; align-items:center; width:fit-content; min-height:52px; margin:auto; padding:0 1.6rem; text-transform:uppercase; font-weight:900; letter-spacing:.1em; }
+.world-replay:hover { background:white; }
+@media (prefers-reduced-motion:no-preference) {
+  .world-photo img { transition: transform .45s ease-out; }
+  .world a:hover .world-photo img { transform:scale(1.07); }
+}
+@media (max-width:800px) {
+  .world-header { display:grid; }
+  .world h2 { font-size:12vw; }
+  .world-films { grid-template-columns:1fr; gap:2.6rem; }
+}

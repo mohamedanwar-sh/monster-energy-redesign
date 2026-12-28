@@ -1095,39 +1095,37 @@ html.preloader-active body { overflow: hidden; }
 .intro-frames {
   position: absolute;
   display: flex;
-  justify-content: center;
-  gap: min(1.2vw, 1.5vh);
-  width: min(73vw, 110svh);
-  height: 58%;
-  top: 16%;
-  transform: skew(-14deg);
+  width: min(88vw, 56svh);
+  aspect-ratio: 1620 / 2001;
+  top: 43%;
+  translate: 0 -50%;
+  mask: url(/images/monster-claw-mark.webp) center / contain no-repeat;
+}
+.intro-claw {
+  position: absolute;
+  inset: 0;
+  background: url(/images/monster-claw-mark.webp) center / contain no-repeat;
+  opacity: 0;
 }
 .intro-cut {
-  width: 30%;
+  width: 33.333%;
   position: relative;
   overflow: hidden;
   background: var(--lime);
   clip-path: inset(0);
-  mask-image: linear-gradient(black 60%, transparent);
 }
-.intro-cut:first-child { top: 8%; height: 84%; }
-.intro-cut:last-child { top: 5%; height: 89%; }
 .intro-cut img {
-  position: absolute;
-  width: 176%;
-  max-width: none;
-  left: -38%;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: skew(14deg);
-  filter: grayscale(1) contrast(1.16);
+  filter: grayscale(.55) contrast(1.12);
 }
 .intro-cut::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-left: 2px solid var(--lime);
-  background: linear-gradient(135deg, #acff001f, transparent 47%);
+  border-inline: 2px solid black;
+  background: linear-gradient(145deg, #acff002b, transparent 47%);
 }
 .intro-type {
   position: absolute;
@@ -1152,8 +1150,7 @@ html.preloader-active body { overflow: hidden; }
   clip-path: polygon(0 48%, 98% 0, 89% 39%, 100% 70%, 0 100%, 12% 67%);
 }
 @media (orientation: portrait) {
-  .intro-frames { width: 96%; height: 54%; top: 18%; transform: skew(-10deg); }
-  .intro-cut img { width: 220%; left: -60%; transform: skew(10deg); }
+  .intro-frames { width: min(94vw, 60svh); }
   .intro-type { bottom: 24%; font-size: 21vw; }
 }
 @media (max-height: 480px) {

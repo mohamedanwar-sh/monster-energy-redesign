@@ -519,7 +519,7 @@ test.describe("touch reveal", () => {
 test("the intro can be skipped while a critical image is pending", async ({ page }) => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
-  await page.route("**/images/intro-sip.webp", async route => {
+  await page.route("**/images/world/JBGijv3hMYM.webp", async route => {
     await gate;
     await route.continue();
   });
@@ -539,10 +539,33 @@ test("the intro can be skipped while a critical image is pending", async ({ page
 test("reduced motion bypasses the intro shots and keeps the film paused", async ({ page }) => {
   const shots = [];
   page.on("request", request => {
-    if (request.url().includes("/images/intro-")) shots.push(request.url());
+    if (request.url().includes("/images/world/")) shots.push(request.url());
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await waitForExperience(page);
   await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
   expect(shots).toEqual([]);
+});
+
+test("World picks change the film links and replay the chosen claw covers", async ({ page }) => {
+  await page.goto("/#world");
+  await expect(page.locator(".preloader")).toHaveCount(0);
+  const world = page.locator("#world");
+  await expect(world).toBeInViewport();
+  const covers = [];
+  for (const card of await world.locator("article").all()) {
+    const link = card.getByRole("link");
+    const first = await link.getAttribute("href");
+    await card.getByRole("button").last().click();
+    await expect(link).not.toHaveAttribute("href", first);
+    await expect(link).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=/);
+    covers.push(await link.locator("img").getAttribute("src"));
+  }
+  expect(covers).toHaveLength(3);
+  await world.getByRole("link", { name: /Preview intro/i }).click();
+  await expect(page).toHaveURL(/\?mix=BBB$/);
+  await expect(page.locator(".intro-cut img")).toHaveCount(3);
+  expect(await page.locator(".intro-cut img").evaluateAll(images => images.map(img => img.getAttribute("src")))).toEqual(covers);
+  await expect(page.locator(".preloader")).toHaveCount(0);
+  await expect(page.locator(".hero-video")).toHaveAttribute("src", "/videos/drift-snap.mp4");
 });

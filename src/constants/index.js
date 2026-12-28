@@ -122,4 +122,23 @@ const cards = [
 
 export { flavorlists, cards };
 
-export const introShots = ["drift", "sip", "bike"].map(name => "/images/intro-" + name + ".webp");
+export const worlds = [
+  { name: "Drift", films: [
+    { title: "BattleDrift 2 · Daigo vs. Baggsy", id: "kJ6K0Ec6l0g", focus: "52%" },
+    { title: "BattleDrift · Vaughn vs. Daigo", id: "hepFlpCdTgU", focus: "44%" },
+  ] },
+  { name: "Motocross", films: [
+    { title: "Dirt Shark · Biggest Whip", id: "JBGijv3hMYM", focus: "55%" },
+    { title: "Redman’s 2 · Axell Hodges", id: "1W5Gy8TWx4I", focus: "48%" },
+  ] },
+  { name: "Music", films: [
+    { title: "The Pit · Breathe Carolina", id: "HVydUevrELg", focus: "30%" },
+    { title: "The Pit · Furnace Fest", id: "12YtzJWS8no", focus: "61%" },
+  ] },
+];
+
+const requestedMix = new URLSearchParams(window.location.search).get("mix");
+export const introMix = /^[AB]{3}$/.test(requestedMix) ? requestedMix : "AAA";
+export const cover = film => "/images/world/" + film.id + ".webp";
+export const introFilms = worlds.map(({ films }, i) => films[introMix[i] === "B" ? 1 : 0]);
+export const introShots = introFilms.map(cover);

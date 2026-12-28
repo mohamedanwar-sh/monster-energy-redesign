@@ -3,7 +3,7 @@ import { useGSAP } from "@gsap/react";
 import { useMediaQuery } from "react-responsive";
 import gsap from "gsap";
 import { motion } from "../utils/motion";
-import { introShots } from "../constants";
+import { introShots, introFilms } from "../constants";
 
 export default function Preloader({ isReady, onExitStart, onComplete }) {
   const root = useRef(null);
@@ -30,6 +30,8 @@ export default function Preloader({ isReady, onExitStart, onComplete }) {
       .from(".intro-cut img", { scale: 1.25, duration: 1.05, stagger: 0.14 }, 0.08)
       .from(".intro-impact", { scale: 1.55, opacity: 0, duration: 0.32 }, 0.66)
       .from(".intro-strike", { scaleX: 0, duration: 0.26 }, 0.75)
+      .from(".intro-frames", { scale: 1.12, duration: 1.25 }, 0)
+      .to(".intro-claw", { opacity: 1, duration: 0.32 }, 1.25)
       .to(".intro-light", { opacity: 1, duration: 0.34 }, 0.65);
   }, { scope: root, dependencies: [reduced], revertOnUpdate: true });
 
@@ -43,12 +45,12 @@ export default function Preloader({ isReady, onExitStart, onComplete }) {
     const tl = timeline.current;
     const end = tl.duration();
     tl.to(".intro-type, .intro-controls, .intro-brand", { opacity: 0, duration: 0.2 }, end)
-      .to(".intro-frames", { scale: 1.2, duration: 0.48, ease: "power2.in" }, end)
+      .to(".intro-frames", { scale: 7, duration: 0.57, ease: "power2.in" }, end)
       .call(onExitStart, [], end + 0.15)
       .to(root.current, {
         clipPath: "polygon(0 0,0 0,0 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%)",
         duration: 0.55, ease: "power3.inOut", onComplete,
-      }, end + 0.1);
+      }, end + 0.18);
     tl.play();
   }, { scope: root, dependencies: [isReady, reduced] });
 
@@ -58,11 +60,12 @@ export default function Preloader({ isReady, onExitStart, onComplete }) {
       <div className="intro-brand" aria-hidden="true">Monster <b>Energy</b></div>
       {!reduced && (
         <div className="intro-frames" aria-hidden="true">
-          {introShots.map(src => (
+          {introShots.map((src, i) => (
             <div key={src} className="intro-cut">
-              <img src={src} alt="" fetchPriority="high" />
+              <img src={src} style={{ objectPosition: introFilms[i].focus }} alt="" fetchPriority="high" />
             </div>
           ))}
+          <div className="intro-claw" />
         </div>
       )}
       <div className="intro-type" aria-hidden="true">
