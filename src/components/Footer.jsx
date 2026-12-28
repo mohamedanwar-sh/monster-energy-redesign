@@ -3,7 +3,6 @@ const Footer = () => {
     { label: "About Us", href: "#about" },
     { label: "Careers", href: "https://www.monsterenergy.com/en-us/careers/" },
     { label: "Sustainability", href: "https://www.monsterenergy.com/en-us/sustainability/" },
-    { label: "Find Your Monster", href: "#finder" },
     { label: "Monster Army", href: "https://www.monsterarmy.com/" },
   ];
 

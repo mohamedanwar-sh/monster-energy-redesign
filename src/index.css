@@ -878,19 +878,35 @@ html.preloader-active body { overflow: hidden; }
 }
 
 /* Flavor finder */
+html:has(#finder[open]) { overflow: hidden; }
+.finder-trigger {
+  @apply min-h-11 cursor-pointer text-base font-bold text-white underline underline-offset-4;
+  &:is(:hover, :focus-visible) { color: var(--energy-glow); }
+}
 #finder {
-  @apply relative overflow-clip bg-black px-4 py-14 text-center text-white md:py-16;
+  @apply fixed m-auto overflow-y-auto overflow-x-hidden border border-white/25 bg-black px-4 py-8 text-center text-white;
+  width: min(46rem, 96vw);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  &::backdrop { background: #000d; }
+  .finder-close {
+    @apply absolute right-1 top-1 size-11 cursor-pointer text-3xl hover:text-monster-green;
+  }
+  .zero-filter {
+    @apply mx-auto inline-flex min-h-11 items-center justify-center gap-2 text-base font-bold text-white;
+    input { width: 1.2rem; height: 1.2rem; accent-color: var(--pick); }
+  }
   font-family: var(--font-sans);
   background: radial-gradient(ellipse at 50% 53%, color-mix(in srgb, var(--pick) 14%, black), black 65%);
 
   h2 {
-    @apply text-5xl font-black uppercase leading-none md:text-7xl xl:text-8xl;
+    @apply text-4xl font-black uppercase leading-none sm:text-6xl;
     text-wrap: balance;
     span { color: var(--color-monster-green); }
   }
 
   .finder-controls {
-    @apply mx-auto mt-7 flex flex-wrap justify-center gap-x-10 gap-y-4;
+    @apply mx-auto mt-4 grid justify-center gap-1;
   }
 
   legend, [role="status"] p {
@@ -910,11 +926,11 @@ html.preloader-active body { overflow: hidden; }
   label:hover span { border-color: var(--pick); }
   label:active span, a:active { background: var(--pick); color: black; }
 
-  .finder-hint { @apply mt-3 text-base font-semibold text-white/85; }
+  .finder-hint { @apply min-h-6 mt-0 text-base font-semibold text-white/85; }
 
   .finder-lineup {
     @apply mx-auto mt-8 mb-6 grid max-w-4xl grid-cols-5 items-center;
-    height: clamp(8rem, min(39vw, 28dvh), 21rem);
+    height: clamp(6rem, min(33vw, 21dvh), 12rem);
 
     button {
       @apply relative grid h-full min-h-0 place-items-center;
@@ -951,7 +967,7 @@ html.preloader-active body { overflow: hidden; }
 
   h3 { @apply text-4xl font-black uppercase leading-none md:text-5xl; color: var(--pick); }
   [role="status"] div { @apply mt-2 text-base font-semibold md:text-lg; text-wrap: balance; }
-  a { @apply mt-5 min-h-12 gap-4 border-transparent px-7 tracking-wide text-black; background: var(--pick); }
+  a { @apply mt-5 min-h-12 gap-4 border-transparent px-4 tracking-wide text-black; background: var(--pick); }
   a:hover { background: white; }
   a:active { filter: brightness(0.8); }
 

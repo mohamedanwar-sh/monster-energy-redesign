@@ -142,7 +142,7 @@ test.describe("homepage smoke", () => {
     const chooser = page.locator("#choose-energy");
     await expect(page).toHaveURL(/#choose-energy$/);
     await expect(chooser).toBeInViewport({ ratio: 0.5 });
-    await expect(chooser.locator("h3")).toHaveText(name);
+    await expect(chooser.getByRole("heading", { level: 3 })).toHaveText(name);
     await expect(chooser.getByRole("button", { name: "Select " + name, exact: true }))
       .toHaveAttribute("aria-pressed", "true");
     await expect(chooser.getByRole("img", { name, exact: true })).toHaveCSS("opacity", "1");
@@ -280,17 +280,18 @@ test.describe("homepage smoke", () => {
   test("finder keeps zero sugar and announces an alternative for unsupported tastes", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForExperience(page);
+    await page.getByRole("button", { name: "Help me choose" }).click();
     const finder = page.locator("#finder");
     const status = finder.getByRole("status");
-    const tastes = ["Classic", "Citrus", "Tropical", "Fresh"];
+    const tastes = ["Original", "Citrus", "Tropical fruit", "Kiwi & lime"];
     for (const sugar of ["Any", "Zero sugar"]) {
-      await finder.getByText(sugar, { exact: true }).click();
+      await finder.getByRole("checkbox").setChecked(sugar === "Zero sugar");
       for (const taste of tastes) {
-        await finder.getByText(taste, { exact: true }).click();
-        const fallback = sugar === "Zero sugar" && ["Classic", "Tropical"].includes(taste);
+        await finder.locator("fieldset").getByText(taste, { exact: true }).click();
+        const fallback = sugar === "Zero sugar" && ["Original", "Tropical fruit"].includes(taste);
         const expected = fallback ? "Zero Ultra" : flavors[[0, 1, 2, 4][tastes.indexOf(taste)]];
         await expect(status.locator("h3")).toHaveText(expected);
-        await expect(status.locator("p")).toContainText(fallback ? "alternative" : "Best match");
+        await expect(status.locator("p")).toContainText(fallback ? "alternative" : "Your match");
         if (sugar === "Zero sugar") await expect(status.locator("div")).toContainText("Zero sugar");
         await expect(finder.locator(".featured img")).toHaveCSS("transition-duration", "0s");
       }
@@ -337,18 +338,19 @@ test.describe("homepage smoke", () => {
 
       test("finder displays five cans and transfers the selected flavor", async ({ page }) => {
         await waitForExperience(page);
+        await page.getByRole("button", { name: "Help me choose" }).click();
         const finder = page.locator("#finder");
         await expect(finder.locator("img")).toHaveCount(5);
-        await expect(finder.getByRole("radio")).toHaveCount(6);
+        await expect(finder.getByRole("radio")).toHaveCount(4);
         for (const label of await finder.locator("label").all()) {
           const box = await label.boundingBox();
           expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
           expect(box.x + box.width).toBeLessThanOrEqual(width);
         }
         if (touch) {
-          await finder.getByText("Tropical", { exact: true }).tap();
+          await finder.getByText("Tropical fruit", { exact: true }).tap();
         } else {
-          await finder.getByRole("radio", { name: "Classic" }).focus();
+          await finder.getByRole("radio", { name: "Original" }).focus();
           await page.keyboard.press("ArrowRight");
           await page.keyboard.press("ArrowRight");
         }
@@ -359,6 +361,8 @@ test.describe("homepage smoke", () => {
         if (touch) await pipeline.tap();
         else {
           await page.keyboard.press("Tab");
+          await expect(finder.getByRole("checkbox")).toBeFocused();
+          await page.keyboard.press("Tab");
           await expect(finder.getByRole("button", { name: "Preview Mango Loco" })).toBeFocused();
           await page.keyboard.press("Tab");
           await expect(pipeline).toBeFocused();
@@ -366,7 +370,7 @@ test.describe("homepage smoke", () => {
         }
         await expect(pipeline).toHaveAttribute("aria-pressed", "true");
         await expect(finder.getByRole("status")).toContainText("Passion fruit");
-        const action = finder.getByRole("link", { name: "Select Pipeline Punch" });
+        const action = finder.getByRole("link", { name: "Choose Pipeline Punch" });
         if (touch) await action.tap();
         else {
           await page.keyboard.press("Tab");
@@ -549,7 +553,7 @@ test("product journey has working links and returns to the film", async ({ page 
   await expect(page.locator("footer")).toBeAttached();
   await expect(page.locator("#world, #energy-build, #energy-profile")).toHaveCount(0);
   expect(await page.locator("section[id]").evaluateAll(nodes => nodes.map(n => n.id)))
-    .toEqual(["top", "about", "flavors", "choose-energy", "pull-tab", "testimonials", "finder"]);
+    .toEqual(["top", "about", "flavors", "choose-energy", "pull-tab", "testimonials"]);
   expect(await page.locator('a[href^="#"]').evaluateAll(links =>
     links.map(a => a.hash).filter(hash => !document.getElementById(hash.slice(1)))
   )).toEqual([]);
@@ -608,4 +612,17 @@ test("the reel gets priority and a stalled clip cannot block the hero", async ({
   } finally {
     release();
   }
+});
+
+test("Help me choose is optional and returns focus on Escape", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await waitForExperience(page);
+  const trigger = page.getByRole("button", { name: "Help me choose" });
+  const dialog = page.locator("#finder");
+  await expect(dialog).toBeHidden();
+  await trigger.press("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });

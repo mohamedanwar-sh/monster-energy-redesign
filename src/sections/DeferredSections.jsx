@@ -3,7 +3,6 @@ import { flavorlists } from "../constants";
 import Footer from "../components/Footer";
 import ChooseEnergySection from "./ChooseEnergySection";
 import FlavorSection from "./FlavorSection";
-import FlavorFinder from "./FlavorFinder";
 import MessageSection from "./MessageSection";
 import TestimonialSection from "./TestimonialSection";
 
@@ -45,7 +44,6 @@ const DeferredSections = () => (
     <ChooseEnergySection />
     <EnergyBand />
     <TestimonialSection />
-    <FlavorFinder />
     <Footer />
   </>
 );

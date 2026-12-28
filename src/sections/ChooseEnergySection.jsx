@@ -1,3 +1,4 @@
+import FlavorFinder from "./FlavorFinder";
 import PullTab from "./PullTab";
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
@@ -126,9 +127,10 @@ const ChooseEnergySection = () => {
               ))}
             </div>
 
-            <a href="#pull-tab" className="choose-energy-next">
-              Pull the tab ↓
-            </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <a href="#pull-tab" className="choose-energy-next">Pull the tab ↓</a>
+              <FlavorFinder />
+            </div>
           </div>
         </div>
       </section>
