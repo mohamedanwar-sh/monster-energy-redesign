@@ -7,7 +7,7 @@ const HeroSection = ({ introComplete }) => {
   const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [nearHero, setNearHero] = useState(true);
 
   useGSAP(
     () => {
@@ -26,19 +26,12 @@ const HeroSection = ({ introComplete }) => {
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section || !("IntersectionObserver" in window)) {
-      setShouldLoadVideo(true);
-      return undefined;
-    }
+    if (!section || !("IntersectionObserver" in window)) return;
 
+    // Keep the source attached and resume just before the hero comes back into view.
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-
-        setShouldLoadVideo(true);
-        observer.disconnect();
-      },
-      { rootMargin: "0px" },
+      ([entry]) => setNearHero(entry.isIntersecting),
+      { rootMargin: "120px 0px" },
     );
 
     observer.observe(section);
@@ -47,24 +40,21 @@ const HeroSection = ({ introComplete }) => {
   }, []);
 
   useEffect(() => {
-    if (!shouldLoadVideo) return;
-
     const video = videoRef.current;
     if (!video) return;
 
-    if (reduceMotion || !introComplete) {
+    if (reduceMotion || !introComplete || !nearHero) {
       video.pause();
       return;
     }
     video.play().catch(() => {});
-  }, [shouldLoadVideo, reduceMotion, introComplete]);
+  }, [nearHero, reduceMotion, introComplete]);
 
   return (
     <section id="top" tabIndex={-1} ref={sectionRef} className="bg-main-bg" data-testid="hero-section">
       <div className="hero-container">
         <video
           ref={videoRef}
-          autoPlay={introComplete && !reduceMotion}
           loop
           muted
           playsInline
@@ -72,7 +62,7 @@ const HeroSection = ({ introComplete }) => {
           poster="/videos/posters/zaza-poster.webp"
           className="hero-video absolute inset-0 h-full w-full object-cover"
           aria-label="Monster Energy hero video"
-          src={shouldLoadVideo && !reduceMotion ? "/videos/drift-snap.mp4" : undefined}
+          src={!reduceMotion ? "/videos/drift-snap.mp4" : undefined}
         />
 
         <div className="hero-copy">

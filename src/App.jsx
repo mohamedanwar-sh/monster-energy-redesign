@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useState } from "react";
 
 import NavBar from "./components/NavBar";
 import Preloader from "./components/Preloader";
@@ -8,7 +8,13 @@ import { introShots } from "./constants";
 
 import HeroSection from "./sections/HeroSection";
 
-const DeferredSections = lazy(() => import("./sections/DeferredSections"));
+// Start the download immediately, but give the intro a paint before mounting
+// the offscreen sliders, SVG paths and their ScrollTriggers.
+const DeferredSections = memo(lazy(async () => {
+  const sections = import("./sections/DeferredSections");
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return sections;
+}));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,7 +24,6 @@ gsap.registerPlugin(ScrollTrigger);
 const criticalAssets = [
   "/images/monster-energy-logo.webp",
   "/images/monster-claw-mark.webp",
-  "/images/texture.webp",
 ];
 
 // ============================
@@ -53,17 +58,7 @@ const preloadCriticalAssets = () =>
     ...(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? [] : introShots),
   ].map(src => withTimeout(waitForImage(src), 3500)));
 
-const resetWindowScroll = () => {
-  const root = document.documentElement;
-  const previousScrollBehavior = root.style.scrollBehavior;
-
-  root.style.scrollBehavior = "auto";
-  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-
-  window.requestAnimationFrame(() => {
-    root.style.scrollBehavior = previousScrollBehavior;
-  });
-};
+const resetWindowScroll = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 
 // ============================
 // App
@@ -109,24 +104,26 @@ const App = () => {
   useEffect(() => {
     if (showPreloader) return undefined;
 
-    let nestedFrame;
     const frame = window.requestAnimationFrame(() => {
       resetWindowScroll();
       ScrollTrigger.refresh();
-
-      nestedFrame = window.requestAnimationFrame(() => {
-        ScrollTrigger.refresh();
-      });
     });
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      if (nestedFrame) window.cancelAnimationFrame(nestedFrame);
-    };
+    return () => window.cancelAnimationFrame(frame);
   }, [showPreloader]);
 
   return (
     <>
+      {showPreloader && (
+        <Preloader
+          isReady={assetsReady}
+          onExitStart={() => {
+            resetWindowScroll();
+            setEntering(true);
+          }}
+          onComplete={() => setShowPreloader(false)}
+        />
+      )}
+
       <main
         data-testid="app-shell"
         className="app-shell"
@@ -141,17 +138,6 @@ const App = () => {
           <DeferredSections />
         </Suspense>
       </main>
-
-      {showPreloader && (
-        <Preloader
-          isReady={assetsReady}
-          onExitStart={() => {
-            resetWindowScroll();
-            setEntering(true);
-          }}
-          onComplete={() => setShowPreloader(false)}
-        />
-      )}
     </>
   );
 };

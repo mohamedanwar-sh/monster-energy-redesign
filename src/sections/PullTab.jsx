@@ -131,8 +131,8 @@ export default function PullTab({ flavor, reduced }) {
           {!reduced && Array.from({ length: 38 }, (_, i) => (
             <i key={i} className="soda-drop" style={{ width: 4 + i % 11 }} />
           ))}
-          <img className="can-art" src={"/images/" + flavor.bg} alt="" />
-          <img className="opened-can" src={"/images/" + flavor.drink} alt="" />
+          <img loading="lazy" decoding="async" className="can-art" src={"/images/" + flavor.bg} alt="" />
+          <img loading="lazy" decoding="async" className="opened-can" src={"/images/" + flavor.drink} alt="" />
         </div>
         <button type="button" className="tab-handle" aria-label={opened ? "Reset can" : "Open " + flavor.name}
           aria-describedby="tab-hint" data-open={opened} onClick={e => { if (!e.detail || !moved.current) toggle(); }}

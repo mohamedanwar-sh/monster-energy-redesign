@@ -1,3 +1,4 @@
+import { useNearViewport } from "../utils/useNearViewport";
 import { useGSAP } from "@gsap/react";
 import { flavorlists } from "../constants/index.js";
 import gsap from "gsap";
@@ -8,6 +9,7 @@ import { motion } from "../utils/motion";
 
 const FlavorSlider = ({ reduceMotion }) => {
   const sliderRef = useRef(null);
+  const loadArtwork = useNearViewport(sliderRef, "640px 0px");
   const isStacked = useMediaQuery({
     query: "(width < 80rem)",
   });
@@ -156,7 +158,7 @@ const FlavorSlider = ({ reduceMotion }) => {
   return (
     <div ref={sliderRef} className="slider-wrapper bg-black">
       <div className="flavors">
-        {flavorlists.map((flavor) => (
+        {flavorlists.map((flavor, index) => (
           <a
             key={flavor.name}
             className="flavor-card"
@@ -174,7 +176,7 @@ const FlavorSlider = ({ reduceMotion }) => {
               {/* Backdrop — animated: float up + fade in */}
               {flavor.bg && (
                 <img
-                  src={`/images/${flavor.bg}`}
+                  src={index === 0 || loadArtwork ? "/images/" + flavor.bg : undefined}
                   alt=""
                   loading="lazy"
                   decoding="async"

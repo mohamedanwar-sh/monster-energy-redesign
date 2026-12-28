@@ -1,3 +1,4 @@
+import { useNearViewport } from "../utils/useNearViewport";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cards } from "../constants";
 import { useGSAP } from "@gsap/react";
@@ -20,6 +21,7 @@ const TestimonialSection = () => {
   const triggerButtonRef = useRef(null);
   const vdRef = useRef([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const loadPosters = useNearViewport(sectionRef, "1000px 0px");
   const isModalOpen = Boolean(selectedVideo);
   const canHover = useMediaQuery({ query: "(hover: hover) and (pointer: fine)" });
   const isDesktop = useMediaQuery({ query: "(min-width: 1280px)" });
@@ -206,7 +208,7 @@ const TestimonialSection = () => {
                 muted
                 loop
                 preload="none"
-                poster={card.poster}
+                poster={loadPosters ? card.poster : undefined}
                 className="size-full object-cover"
               >
                 <source src={card.webm} type="video/webm" />

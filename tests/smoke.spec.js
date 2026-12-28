@@ -132,6 +132,7 @@ test.describe("homepage smoke", () => {
       for (const card of await section.locator(".flavor-card").all()) {
         await expect(card.locator(".flavor-bg")).toHaveCSS("opacity", "1");
         await card.scrollIntoViewIfNeeded();
+        await expect.poll(() => card.locator(".flavor-bg").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
         await expect(card.locator(".drinks")).toBeInViewport({ ratio: 0.99 });
       }
     });
@@ -514,7 +515,7 @@ test.describe("touch reveal", () => {
 test("the intro can be skipped while a critical image is pending", async ({ page }) => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
-  await page.route("**/images/texture.webp", async route => {
+  await page.route("**/images/monster-energy-logo.webp", async route => {
     await gate;
     await route.continue();
   });
@@ -573,4 +574,19 @@ test("the default silent claw reel opens directly onto the playing hero", async 
   await expect.poll(() => hero.evaluate(v => v.currentTime)).toBeGreaterThan(0);
   await expect(page.locator(".hero-copy")).toHaveCSS("opacity", "1");
   await expect(page.locator(".hero-copy h1")).toHaveCSS("opacity", "1");
+});
+
+test("offscreen reviews wait for scroll and the hero resumes in place", async ({ page }) => {
+  await waitForExperience(page);
+  const hero = page.locator(".hero-video");
+  const posters = page.locator(".vd-card video[poster]");
+  await expect(posters).toHaveCount(0);
+  await expect.poll(() => hero.evaluate(video => video.currentTime)).toBeGreaterThan(0);
+  await page.locator("#testimonials").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await expect(posters).toHaveCount(7);
+  await expect(hero).toHaveJSProperty("paused", true);
+  const position = await hero.evaluate(video => video.currentTime);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(hero).toHaveJSProperty("paused", false);
+  await expect.poll(() => hero.evaluate(video => video.currentTime)).toBeGreaterThan(position);
 });
