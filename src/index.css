@@ -5,6 +5,7 @@
    3. Bebas Neue        — hero display / wordmark titles
 ───────────────────────────────────────────────────────────── */
 @import "tailwindcss";
+@import "./fonts.css";
 
 @property --energy-glow {
   syntax: "<color>";
