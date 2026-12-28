@@ -823,6 +823,9 @@ html.preloader-active body { overflow: hidden; }
   .preloader { --claw-width: min(94vw, 60svh); }
   .intro-type { bottom: 24%; font-size: 21vw; }
 }
+@media (orientation: landscape) {
+  .intro-brand { left: 5vw; top: 4%; }
+}
 @media (max-height: 480px) {
   .intro-brand { top: 2%; }
   .intro-controls { bottom: 0; }
