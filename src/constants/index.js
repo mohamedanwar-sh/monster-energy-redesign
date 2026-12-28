@@ -141,4 +141,6 @@ const requestedMix = new URLSearchParams(window.location.search).get("mix");
 export const introMix = /^[AB]{3}$/.test(requestedMix) ? requestedMix : "AAA";
 export const cover = film => "/images/world/" + film.id + ".webp";
 export const introFilms = worlds.map(({ films }, i) => films[introMix[i] === "B" ? 1 : 0]);
-export const introShots = introFilms.map(cover);
+// Review the handoff independently of the cover selector while the source films are pending.
+export const motionPreview = new URLSearchParams(window.location.search).get("motion") === "1";
+export const introShots = motionPreview ? [] : introFilms.map(cover);

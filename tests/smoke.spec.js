@@ -569,3 +569,18 @@ test("World picks change the film links and replay the chosen claw covers", asyn
   await expect(page.locator(".preloader")).toHaveCount(0);
   await expect(page.locator(".hero-video")).toHaveAttribute("src", "/videos/drift-snap.mp4");
 });
+
+test("silent motion preview opens directly onto the playing hero", async ({ page }) => {
+  await page.goto("/?motion=1", { waitUntil: "domcontentloaded" });
+  const intro = page.locator(".intro-reel");
+  await expect(intro).toHaveJSProperty("muted", true);
+  await expect.poll(() => intro.evaluate(v => v.currentTime)).toBeGreaterThan(0);
+  await expect(page.locator(".intro-cut img")).toHaveCount(0);
+  const hero = page.locator(".hero-video");
+  await expect(hero).toHaveJSProperty("paused", false);
+  await expect(page.locator(".preloader")).toHaveCount(0);
+  await expect(hero).toHaveAttribute("src", "/videos/drift-snap.mp4");
+  await expect.poll(() => hero.evaluate(v => v.currentTime)).toBeGreaterThan(0);
+  await expect(page.locator(".hero-copy")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".hero-copy h1")).toHaveCSS("opacity", "1");
+});
