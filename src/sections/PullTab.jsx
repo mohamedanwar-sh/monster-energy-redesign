@@ -4,6 +4,48 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { motion } from "../utils/motion";
 
+// Draw both jets on one transparent surface, only while the tab is opening.
+function addSpray(timeline, canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const accent = getComputedStyle(canvas).color;
+  const drops = Array.from({ length: 145 }, (_, i) => {
+    const fine = i % 3 !== 0;
+    const angle = (i % 2 ? 1 : -1) * (0.15 + Math.random() * 1.35);
+    const speed = 360 + Math.random() * 620;
+    return {
+      dx: Math.sin(angle) * speed, dy: -Math.cos(angle) * speed,
+      delay: (fine ? 0 : 0.11) + Math.random() * 0.08,
+      radius: fine ? 0.9 + Math.random() * 2 : 3 + Math.random() * 5,
+      life: 0.54 + Math.random() * 0.38,
+    };
+  });
+  const clock = { time: 0 };
+  timeline.to(clock, {
+    time: 1.15, duration: 1.15, ease: "none",
+    onUpdate() {
+      ctx.clearRect(0, 0, 1000, 1000);
+      for (const { dx, dy, delay, radius, life } of drops) {
+        const t = clock.time - delay;
+        if (t <= 0 || t >= life) continue;
+        const x = 500 + dx * t;
+        const y = 385 + dy * t + 890 * t * t;
+        const fade = Math.min(1, (life - t) * 4, (500 - Math.hypot(x - 500, y - 500)) / 70);
+        if (fade <= 0) continue;
+        ctx.globalAlpha = fade * 0.85;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius * (1 + 1.7 * Math.exp(-7 * t)), radius, Math.atan2(dy + 1780 * t, dx), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "white";
+        ctx.beginPath();
+        ctx.arc(x - radius * 0.35, y - radius * 0.35, radius * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+  }, 0);
+}
+
 function Lid() {
   return (
     <span className="lid">
@@ -51,16 +93,13 @@ export default function PullTab({ flavor, reduced }) {
       .to(".lid", { rotation: -6, scale: 1.06 }, 0);
     reveal.current = gsap.timeline({ paused: true, defaults: { ease: motion.ease.entrance } })
       .to(".lid", { opacity: 0, scale: 0.23, rotation: -30, duration: 0.5 }, 0)
-      .fromTo(".soda-wave", { scale: 0.1, opacity: 0.95 },
-        { scale: 1.5, opacity: 0, duration: 0.6, ease: "power2.out" }, 0)
-      .fromTo(".soda-drop", { x: 0, y: 0, opacity: 1, scale: 0.6 }, {
-        x: i => Math.cos(i * 2.4) * (130 + (i % 7) * 33),
-        y: i => Math.sin(i * 2.4) * (130 + (i % 7) * 33),
-        scale: 1.5, opacity: 0, duration: 0.84, ease: "power2.out",
-      }, 0)
+      .fromTo(".soda-wave", { scale: 0.3, opacity: 0 },
+        { scale: 1, opacity: 0.9, duration: 0.14 }, 0)
+      .to(".soda-wave", { scale: 1.4, opacity: 0.28, duration: 0.68 }, 0.14)
       .fromTo(".can-art", { scale: 0.1, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.66 }, 0.04)
       .fromTo(".opened-can", { scale: 0.14, rotation: -28, opacity: 0 },
         { scale: 1, rotation: 7, opacity: 1, duration: 0.76, ease: "back.out(1.3)" }, 0.08);
+    addSpray(reveal.current, root.current.querySelector(".soda-spray"));
   }, { scope: root, dependencies: [reduced], revertOnUpdate: true });
 
   function open() {
@@ -128,9 +167,7 @@ export default function PullTab({ flavor, reduced }) {
         <div className="pull-artwork" aria-hidden="true">
           <Lid />
           {!reduced && <span className="soda-wave" />}
-          {!reduced && Array.from({ length: 38 }, (_, i) => (
-            <i key={i} className="soda-drop" style={{ width: 4 + i % 11 }} />
-          ))}
+          {!reduced && <canvas className="soda-spray" width="1000" height="1000" />}
           <img loading="lazy" decoding="async" className="can-art" src={"/images/" + flavor.bg} alt="" />
           <img loading="lazy" decoding="async" className="opened-can" src={"/images/" + flavor.drink} alt="" />
         </div>

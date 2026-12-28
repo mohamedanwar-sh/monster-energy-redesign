@@ -139,16 +139,17 @@
 #tab-hint { cursor: pointer; text-transform: uppercase; }
 #tab-hint:hover { color: var(--accent); }
 .soda-wave {
-  width: 88%;
+  width: 95%;
   aspect-ratio: 1;
-  border-radius: 55% 45% 52% 48%;
-  background: radial-gradient(closest-side, transparent 42%, currentColor 91%, #fffd 93%, transparent 100%);
-  filter: blur(3px);
+  background: radial-gradient(closest-side, white, currentColor 30%, transparent);
+  opacity: 0;
 }
-.soda-drop {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 28% 20%, white 4%, currentColor 30%, transparent 68%, currentColor);
+.pull-stage:has([data-open=false]) .soda-spray { visibility: hidden; }
+.soda-spray {
+  width: 165%;
+  max-width: none;
+  z-index: 1;
+  mask-image: radial-gradient(closest-side, transparent 10%, black 30%);
 }
 .opened-can, .can-art { opacity: 0; object-fit: contain; }
 .can-art { width: 122%; max-width: none; }
