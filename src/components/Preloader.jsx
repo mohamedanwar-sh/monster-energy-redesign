@@ -27,6 +27,7 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
     let timer;
     const start = () => {
       clearTimeout(timer);
+      timer = null;
       reel.removeEventListener("playing", start);
       onReelReady(true);
       tl.play();
@@ -35,9 +36,11 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
       // Reserve bandwidth for the first clip, but never trap users on a stalled video.
       tl.pause();
       reel.addEventListener("playing", start, { once: true });
-      timer = setTimeout(start, 1800);
+      timer = setTimeout(start, 900);
       // Autoplay can wait for visibility while the timeline is clipped.
-      reel.play().catch(() => {});
+      reel.play().catch(() => {
+        if (root.isConnected && timer) start();
+      });
     }
     tl.from(".intro-title span", { yPercent: 115, duration: 0.36 }, 0);
     if (useIntroReel) {
@@ -51,11 +54,12 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
     }
     tl.from(".intro-impact", { scale: 1.32, opacity: 0, duration: 0.32 }, 0.56)
       .from(".intro-strike", { scaleX: 0, duration: 0.26 }, 0.7)
-      .to(".intro-frames", { scale: 1, duration: 1.25 }, 0)
-      .to(".intro-claw", { opacity: 1, duration: 0.34 }, 1.26)
+      .to(".intro-frames", { scale: 1, duration: 1.25, ease: "sine.inOut" }, 0)
+      .to(".intro-claw", { opacity: 1, duration: 0.26 }, 1.16)
       .to(".intro-light", { opacity: 1, duration: 0.34 }, 0.65);
     return () => {
       clearTimeout(timer);
+      timer = null;
       reel?.removeEventListener("playing", start);
     };
   }, { scope: root, dependencies: [reduced], revertOnUpdate: true });
@@ -73,12 +77,13 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
     tl.to(".intro-type, .intro-controls, .intro-brand, .intro-light", {
       opacity: 0, y: 12, duration: 0.24,
     }, end - 0.12)
-      .call(onExitStart, [], end + 0.01)
-      .set(".intro-veil", { opacity: 1 }, end + 0.04)
-      .set(".intro-backdrop", { opacity: 0 }, end + 0.04)
-      .to(".intro-frames", { opacity: 0, duration: 0.26, ease: "power2.inOut" }, end + 0.06)
-      .to(".intro-veil", { scale: 14, duration: 0.84, ease: "expo.in" }, end + 0.04)
-      .to(root, { opacity: 0, duration: 0.32, ease: "power1.inOut", onComplete }, end + 0.59);
+      .call(onExitStart, [], end - 0.08)
+      .set(".intro-veil", { opacity: 1 }, end)
+      .set(".intro-backdrop", { opacity: 0 }, end)
+      // Keep the painted claw aligned with the opening as both accelerate.
+      .to(".intro-frames, .intro-veil", { scale: 14, duration: 0.64, ease: "power2.in" }, end)
+      .to(".intro-frames", { opacity: 0, duration: 0.22, ease: motion.ease.microInteraction }, end)
+      .to(root, { opacity: 0, duration: 0.32, ease: "power1.inOut", onComplete }, end + 0.32);
     if (!tl.paused()) tl.play();
   }, { scope: root, dependencies: [isReady, reduced] });
 
