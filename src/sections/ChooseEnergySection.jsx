@@ -1,3 +1,4 @@
+import Unleash from "./Unleash";
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { useMediaQuery } from "react-responsive";
@@ -57,80 +58,83 @@ const ChooseEnergySection = () => {
   );
 
   return (
-    <section
-      id="choose-energy"
-      tabIndex={-1}
-      ref={sectionRef}
-      className="choose-energy-section"
-      style={{ "--energy-glow": selectedFlavor.accent }}
-    >
-      <div className="choose-energy-inner">
-        <div className="choose-energy-copy">
-          <p className="choose-energy-kicker">Choose Your Energy</p>
-          <h2>
-            Pick the charge
-            <span>for your next mode.</span>
-          </h2>
-        </div>
-
-        <div className="choose-energy-stage">
-          <div className="choose-energy-glow" aria-hidden="true" />
-          {flavorlists.map((flavor, index) => (
-            <img
-              key={flavor.name}
-              ref={(node) => {
-                canRefs.current[index] = node;
-              }}
-              src={`/images/${flavor.drink}`}
-              alt={flavor.name}
-              loading="lazy"
-              decoding="async"
-              className="choose-energy-can"
-              draggable="false"
-            />
-          ))}
-        </div>
-
-        <div className="choose-energy-panel">
-          <div ref={detailRef} className="choose-energy-details" aria-live="polite" aria-atomic="true">
-            <p className="choose-energy-label">Selected flavor</p>
-            <h3 style={{ color: selectedFlavor.accent }}>{selectedFlavor.name}</h3>
-            <div className="choose-energy-notes">
-              {selectedFlavor.notes.map((note) => (
-                <span key={note}>{note}</span>
-              ))}
-            </div>
-            <div className="choose-energy-best">
-              <span>Best For</span>
-              <p>{selectedFlavor.bestFor}</p>
-            </div>
+    <>
+      <section
+        id="choose-energy"
+        tabIndex={-1}
+        ref={sectionRef}
+        className="choose-energy-section"
+        style={{ "--energy-glow": selectedFlavor.accent }}
+      >
+        <div className="choose-energy-inner">
+          <div className="choose-energy-copy">
+            <p className="choose-energy-kicker">Choose Your Energy</p>
+            <h2>
+              Pick the charge
+              <span>for your next mode.</span>
+            </h2>
           </div>
 
-          <div className="choose-energy-selector" role="group" aria-label="Choose a Monster flavor">
+          <div className="choose-energy-stage">
+            <div className="choose-energy-glow" aria-hidden="true" />
             {flavorlists.map((flavor, index) => (
-              <button
+              <img
                 key={flavor.name}
-                type="button"
-                className="choose-energy-option"
-                aria-pressed={selectedIndex === index}
-                aria-label={`Select ${flavor.name}`}
-                onClick={() => {
-                  if (selectedIndex !== index) setSelectedIndex(index);
+                ref={(node) => {
+                  canRefs.current[index] = node;
                 }}
-                style={{ "--option-accent": flavor.accent }}
-              >
-                <span className="choose-energy-swatch" aria-hidden="true" />
-                <span>{flavor.name}</span>
-              </button>
+                src={`/images/${flavor.drink}`}
+                alt={flavor.name}
+                loading="lazy"
+                decoding="async"
+                className="choose-energy-can"
+                draggable="false"
+              />
             ))}
           </div>
 
-          <a href="#energy-profile" className="choose-energy-next">
-            Compare the energy profile
-          </a>
+          <div className="choose-energy-panel">
+            <div ref={detailRef} className="choose-energy-details" aria-live="polite" aria-atomic="true">
+              <p className="choose-energy-label">Selected flavor</p>
+              <h3 style={{ color: selectedFlavor.accent }}>{selectedFlavor.name}</h3>
+              <div className="choose-energy-notes">
+                {selectedFlavor.notes.map((note) => (
+                  <span key={note}>{note}</span>
+                ))}
+              </div>
+              <div className="choose-energy-best">
+                <span>Best For</span>
+                <p>{selectedFlavor.bestFor}</p>
+              </div>
+            </div>
+
+            <div className="choose-energy-selector" role="group" aria-label="Choose a Monster flavor">
+              {flavorlists.map((flavor, index) => (
+                <button
+                  key={flavor.name}
+                  type="button"
+                  className="choose-energy-option"
+                  aria-pressed={selectedIndex === index}
+                  aria-label={`Select ${flavor.name}`}
+                  onClick={() => {
+                    if (selectedIndex !== index) setSelectedIndex(index);
+                  }}
+                  style={{ "--option-accent": flavor.accent }}
+                >
+                  <span className="choose-energy-swatch" aria-hidden="true" />
+                  <span>{flavor.name}</span>
+                </button>
+              ))}
+            </div>
+
+            <a href="#unleash" className="choose-energy-next">
+              Unleash your pick ↓
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <Unleash key={selectedFlavor.name + reduceMotion} flavor={selectedFlavor} reduced={reduceMotion} />
+    </>
   );
 };
 
