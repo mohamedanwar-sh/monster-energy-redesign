@@ -769,7 +769,6 @@ html.preloader-active body { overflow: hidden; }
 .intro-frames {
   transform-origin: 50% 43%;
   transform: scale(1.08);
-  background: linear-gradient(#0008, #0008), url(/images/monster-claw-mark.webp) center / contain no-repeat;
   position: absolute;
   display: flex;
   width: var(--claw-width);
@@ -777,12 +776,6 @@ html.preloader-active body { overflow: hidden; }
   top: 43%;
   translate: 0 -50%;
   mask: url(/images/monster-claw-mark.webp) center / contain no-repeat;
-}
-.intro-claw {
-  position: absolute;
-  inset: 0;
-  background: url(/images/monster-claw-mark.webp) center / contain no-repeat;
-  opacity: 0;
 }
 .intro-cut {
   width: 33.333%;

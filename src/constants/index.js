@@ -1,3 +1,6 @@
+import { introMix, useIntroReel } from "./intro";
+export { introMix, useIntroReel };
+
 const flavorlists = [
   {
     name: "Original",
@@ -137,11 +140,7 @@ export const worlds = [
   ] },
 ];
 
-const requestedMix = new URLSearchParams(window.location.search).get("mix");
-const hasCoverMix = /^[AB]{3}$/.test(requestedMix);
-export const introMix = hasCoverMix ? requestedMix : "AAA";
 export const cover = film => "/images/world/" + film.id + ".webp";
 export const introFilms = worlds.map(({ films }, i) => films[introMix[i] === "B" ? 1 : 0]);
 // Only explicit cover selections use stills. The homepage opens with the silent drift reel.
-export const useIntroReel = !hasCoverMix;
 export const introShots = useIntroReel ? [] : introFilms.map(cover);

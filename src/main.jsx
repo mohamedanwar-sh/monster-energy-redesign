@@ -1,7 +1,12 @@
 import './index.css'
+import { useIntroReel } from './constants/intro'
 
-// Fetch the app while the browser paints the intro. Keep the same claw
-// on screen when the video player takes over.
-const app = import('./mount.jsx')
-const paint = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-Promise.all([app, paint]).then(([{ mount }]) => mount())
+// Start decoding inside the mask while the React bundle downloads.
+const reel = document.querySelector('.intro-reel')
+if (useIntroReel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  reel.src = '/videos/claw-motion.mp4'
+} else {
+  reel.remove()
+}
+
+import('./mount.jsx').then(({ mount }) => mount())

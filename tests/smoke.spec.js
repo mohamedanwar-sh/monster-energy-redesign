@@ -569,6 +569,9 @@ test("the default silent claw reel opens directly onto the playing hero", async 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const intro = page.locator(".intro-reel");
   await expect(intro).toHaveJSProperty("muted", true);
+  await expect(intro).toHaveCSS("clip-path", "none");
+  await expect(page.locator(".intro-frames")).toHaveCSS("background-image", "none");
+  await expect(page.locator(".intro-claw")).toHaveCount(0);
   await expect.poll(() => intro.evaluate(v => v.currentTime)).toBeGreaterThan(0);
   await expect(page.locator(".intro-cut img")).toHaveCount(0);
   const hero = page.locator(".hero-video");
@@ -606,6 +609,7 @@ test("the reel gets priority and a stalled clip cannot block the hero", async ({
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".intro-reel")).toBeAttached();
     await expect(page.locator(".hero-video")).not.toHaveAttribute("src");
+    await expect(page.locator(".intro-title span")).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)", { timeout: 2000 });
     await expect(page.getByRole("button", { name: /skip intro/i })).toBeVisible();
     await expect(page.locator(".preloader")).toHaveCount(0);
     await expect(page.locator(".hero-video")).toHaveJSProperty("paused", false);

@@ -34,13 +34,15 @@
     <title>Monster Energy Redesign Concept</title>
   </head>
   <body>
-    <!-- The intro stays mounted while React adds playback and controls. -->
+    <!-- The intro stays mounted while React adds titles and controls. -->
     <aside id="intro" class="preloader" aria-label="Monster Energy intro">
       <div class="intro-backdrop" aria-hidden="true"></div>
       <div class="intro-veil" aria-hidden="true"></div>
       <div class="intro-light" aria-hidden="true"></div>
       <div class="intro-brand" aria-hidden="true">Monster <b>Energy</b></div>
-      <div class="intro-frames" aria-hidden="true"></div>
+      <div class="intro-frames" aria-hidden="true">
+        <video class="intro-reel" muted playsinline loop autoplay></video>
+      </div>
     </aside>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
