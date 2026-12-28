@@ -1,14 +1,7 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { Analytics } from '@vercel/analytics/react'
 import './index.css'
-import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <>
-    <StrictMode>
-      <App />
-    </StrictMode>
-    <Analytics />
-  </>,
-)
+// Fetch the app while the browser paints the intro. Keep the same claw
+// on screen when the video player takes over.
+const app = import('./mount.jsx')
+const paint = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+Promise.all([app, paint]).then(([{ mount }]) => mount())

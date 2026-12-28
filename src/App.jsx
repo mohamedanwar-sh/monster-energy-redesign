@@ -4,7 +4,7 @@ import { lazy, memo, Suspense, useEffect, useLayoutEffect, useState } from "reac
 
 import NavBar from "./components/NavBar";
 import Preloader from "./components/Preloader";
-import { introShots } from "./constants";
+import { introShots, useIntroReel } from "./constants";
 
 import HeroSection from "./sections/HeroSection";
 
@@ -65,6 +65,7 @@ const resetWindowScroll = () => window.scrollTo({ top: 0, left: 0, behavior: "in
 // ============================
 const App = () => {
   const [assetsReady, setAssetsReady] = useState(false);
+  const [bufferHero, setBufferHero] = useState(!useIntroReel);
   const [entering, setEntering] = useState(false);
   const [showPreloader, setShowPreloader] = useState(true);
 
@@ -88,6 +89,10 @@ const App = () => {
       mounted = false;
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!showPreloader) document.getElementById("intro")?.remove();
+  }, [showPreloader]);
 
   // Lock scroll while preloader is active
   useEffect(() => {
@@ -116,6 +121,7 @@ const App = () => {
       {showPreloader && (
         <Preloader
           isReady={assetsReady}
+          onReelReady={setBufferHero}
           onExitStart={() => {
             resetWindowScroll();
             setEntering(true);
@@ -132,7 +138,7 @@ const App = () => {
       >
         <NavBar />
 
-        <HeroSection introComplete={entering || !showPreloader} />
+        <HeroSection bufferHero={bufferHero} introComplete={entering || !showPreloader} />
 
         <Suspense fallback={null}>
           <DeferredSections />

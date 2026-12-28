@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
-const HeroSection = ({ introComplete }) => {
+const HeroSection = ({ introComplete, bufferHero }) => {
   const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
@@ -62,7 +62,7 @@ const HeroSection = ({ introComplete }) => {
           poster="/videos/posters/zaza-poster.webp"
           className="hero-video absolute inset-0 h-full w-full object-cover"
           aria-label="Monster Energy hero video"
-          src={!reduceMotion ? "/videos/drift-snap.mp4" : undefined}
+          src={!reduceMotion && (bufferHero || introComplete) ? "/videos/drift-snap.mp4" : undefined}
         />
 
         <div className="hero-copy">

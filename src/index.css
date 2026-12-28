@@ -745,7 +745,7 @@ html.preloader-active body { overflow: hidden; }
   inset: auto 5vw 3.5%;
   justify-content: space-between;
 }
-.intro-controls span { display: flex; align-items: center; gap: .75rem; }
+.intro-controls span { min-height: 48px; display: flex; align-items: center; gap: .75rem; }
 .intro-controls span::before {
   content: "";
   width: 4px;
@@ -763,7 +763,12 @@ html.preloader-active body { overflow: hidden; }
   cursor: pointer;
 }
 .intro-controls button:is(:hover,:focus-visible) { color: var(--lime); }
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+}
 .intro-frames {
+  transform: scale(1.08);
+  background: linear-gradient(#0008, #0008), url(/images/monster-claw-mark.webp) center / contain no-repeat;
   position: absolute;
   display: flex;
   width: var(--claw-width);

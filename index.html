@@ -31,10 +31,17 @@
     <link rel="preload" as="font" href="/fonts/barlowcondensed-900.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="font" href="/fonts/barlowcondensed-800.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/images/monster-claw-mark.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/videos/posters/zaza-poster.webp" />
     <title>Monster Energy Redesign Concept</title>
   </head>
   <body>
+    <!-- The intro stays mounted while React adds playback and controls. -->
+    <aside id="intro" class="preloader" aria-label="Monster Energy intro">
+      <div class="intro-backdrop" aria-hidden="true"></div>
+      <div class="intro-veil" aria-hidden="true"></div>
+      <div class="intro-light" aria-hidden="true"></div>
+      <div class="intro-brand" aria-hidden="true">Monster <b>Energy</b></div>
+      <div class="intro-frames" aria-hidden="true"></div>
+    </aside>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
