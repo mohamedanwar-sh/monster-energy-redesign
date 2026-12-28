@@ -432,3 +432,73 @@ test.describe("homepage smoke", () => {
     });
   }
 });
+
+test("the buildup follows scroll and leads to the lineup", async ({ page }) => {
+  await waitForExperience(page);
+  const build = page.locator("#energy-build");
+  await expect(build.locator(".build-line")).toHaveCount(4);
+  await build.evaluate(el => window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY + innerHeight * 1.4,
+    behavior: "instant",
+  }));
+  await expect(build.locator(".build-line").nth(2)).toHaveCSS("opacity", "1");
+  await expect(build).toBeInViewport({ ratio: 0.95 });
+});
+
+test("charge, cancel, release and switch the selected flavor", async ({ page }) => {
+  await waitForExperience(page);
+  await page.getByRole("button", { name: "Select Pipeline Punch" }).click();
+  const button = page.locator(".charge-button");
+  await button.focus();
+  await page.keyboard.down("Space");
+  await expect(button).toHaveAttribute("data-phase", "charging");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(button).toHaveAttribute("data-phase", "idle");
+  await page.keyboard.down("Space");
+  await expect(button).toHaveAttribute("data-phase", "ready");
+  await page.keyboard.up("Space");
+  await expect(page.locator("#unleash [role=status]")).toHaveText("Pipeline Punch unleashed");
+  await expect(button.locator(".charge-can")).toHaveCSS("opacity", "1");
+  await button.press("Enter");
+  await expect(button.locator(".charge-can")).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: "Select Mango Loco" }).click();
+  await expect(button).toHaveAccessibleName("Unleash Mango Loco");
+});
+
+test.describe("touch reveal", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("releasing a long touch reveals the can and a tap resets it", async ({ page }) => {
+    await waitForExperience(page);
+    const button = page.locator(".charge-button");
+    await button.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = await button.boundingBox();
+    const client = await page.context().newCDPSession(page);
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+    });
+    await expect(button).toHaveAttribute("data-phase", "ready");
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(button.locator(".charge-can")).toHaveCSS("opacity", "1");
+    await button.tap();
+    await expect(button).toHaveAttribute("data-phase", "idle");
+    await button.tap();
+    await expect(button).toHaveAttribute("data-phase", "revealed");
+  });
+
+  test("tap reveals the pick without requiring a hold or motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await waitForExperience(page);
+    await expect(page.locator("#energy-build .build-can")).toHaveCount(0);
+    await expect(page.locator("#energy-build .build-line").last()).toBeVisible();
+    for (const name of flavors) {
+      await page.getByRole("button", { name: "Select " + name, exact: true }).tap();
+      await page.locator(".choose-energy-next").tap();
+      const button = page.locator(".charge-button");
+      await button.tap();
+      await expect(button.locator(".charge-can")).toHaveCSS("opacity", "1");
+      await expect(page.locator("#unleash [role=status]")).toHaveText(name + " unleashed");
+    }
+  });
+});
