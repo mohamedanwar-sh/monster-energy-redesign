@@ -36,16 +36,21 @@ const EnergyBand = ({ lineup = false }) => {
   );
 };
 
-const DeferredSections = () => (
-  <>
-    <MessageSection />
-    <FlavorSection />
-    <EnergyBand lineup />
-    <ChooseEnergySection />
-    <EnergyBand />
-    <TestimonialSection />
-    <Footer />
-  </>
-);
+const DeferredSections = () => {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  return (
+    <>
+      <MessageSection />
+      <FlavorSection />
+      <EnergyBand lineup />
+      <ChooseEnergySection selectedIndex={selectedIndex} setSelectedIndex={setSelectedIndex} />
+      <div className="flavor-theme" style={{ "--flavor": flavorlists[selectedIndex].accent }}>
+        <EnergyBand />
+        <TestimonialSection />
+        <Footer />
+      </div>
+    </>
+  );
+};
 
 export default DeferredSections;

@@ -231,11 +231,28 @@ body::-webkit-scrollbar {
   }
   .finale {
     @apply mx-auto mb-10 max-w-[1400px] gap-8 border-y border-white/15 text-sm;
-    background: radial-gradient(ellipse at var(--spot, 50%) 55%, #253709, black 62%);
-    &::before {
-      content: "";
-      @apply absolute inset-0 -z-10 opacity-25;
-      background: url(/images/monster-claw-mark.webp) center / auto 120% no-repeat;
+    padding: clamp(2rem, 5vw, 5rem) 0;
+    background: radial-gradient(ellipse at var(--spot, 50%) 45%, color-mix(in srgb, var(--flavor) 21%, black), black 67%);
+    h2 {
+      display: grid;
+      align-items: center;
+      width: 100%;
+      grid-template-columns: 1fr 28% 1fr;
+      font-size: min(9vw, 9rem);
+      transform: skewX(-5deg);
+    }
+    .finale-word:first-child { justify-self: end; }
+    em { justify-self: start; }
+    .finale-claw {
+      width: 100%;
+      aspect-ratio: 1620/2001;
+      mask: url(/images/monster-claw-mark.webp) center / contain no-repeat;
+      background: linear-gradient(140deg, white -10%, var(--flavor) 45%, color-mix(in srgb, var(--flavor) 54%, black));
+      transform: skewX(5deg);
+    }
+    @media (width < 48rem) {
+      h2 { grid-template-columns: auto auto; justify-content: center; gap: .2em; font-size: 12vw; }
+      .finale-claw { grid-area: 1/1/2/3; justify-self: center; width: min(50vw, 32svh); }
     }
   }
 
@@ -565,6 +582,15 @@ body::-webkit-scrollbar {
     }
   }
 
+  /* Resolve the original green on the parent before overriding the palette. */
+  .flavor-theme > * {
+    --energy-glow: var(--flavor);
+    --color-monster-green: var(--flavor);
+    --color-monster-green-alt: var(--flavor);
+  }
+  .flavor-theme .testimonials-section {
+    background-image: radial-gradient(ellipse at top, color-mix(in srgb, var(--flavor) 15%, transparent), transparent 55%);
+  }
   .energy-band {
     @apply relative overflow-hidden bg-monster-green text-black;
     font: 700 clamp(2.5rem, 5vw, 7rem)/1 var(--font-display);

@@ -1,15 +1,14 @@
 import FlavorFinder from "./FlavorFinder";
 import PullTab from "./PullTab";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { useMediaQuery } from "react-responsive";
 import gsap from "gsap";
 import { flavorlists } from "../constants";
 import { motion } from "../utils/motion";
 
-const ChooseEnergySection = () => {
+const ChooseEnergySection = ({ selectedIndex, setSelectedIndex }) => {
   const reduceMotion = useMediaQuery({ query: "(prefers-reduced-motion: reduce)" });
-  const [selectedIndex, setSelectedIndex] = useState(0);
   const sectionRef = useRef(null);
   const canRefs = useRef([]);
   const detailRef = useRef(null);
@@ -24,7 +23,7 @@ const ChooseEnergySection = () => {
 
     window.addEventListener("select-flavor", onSelect);
     return () => window.removeEventListener("select-flavor", onSelect);
-  }, []);
+  }, [setSelectedIndex]);
 
   useGSAP(
     () => {

@@ -1,4 +1,23 @@
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+
 const Footer = () => {
+  const finale = useRef(null);
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.timeline({
+        scrollTrigger: { trigger: finale.current, start: "top 95%", end: "center 60%", scrub: true },
+      })
+        .fromTo(".finale-claw",
+          { clipPath: "inset(0% 0% 100% 0%)", scale: 1.18 },
+          { clipPath: "inset(0% 0% 0% 0%)", scale: 1, ease: "none" }, 0)
+        .from(".finale-word", { yPercent: 32, opacity: 0, stagger: 0.06, ease: "power2.out" }, 0.08);
+    });
+    return () => media.revert();
+  }, { scope: finale });
+
   const companyLinks = [
     { label: "About Us", href: "#about" },
     { label: "Careers", href: "https://www.monsterenergy.com/en-us/careers/" },
@@ -34,11 +53,15 @@ const Footer = () => {
       className="bg-black text-white pt-3 pb-6 px-6 md:px-12 lg:px-20"
       data-testid="site-footer"
     >
-      <div className="finale" onPointerMove={({ currentTarget, clientX, pointerType }) => {
+      <div ref={finale} className="finale" onPointerMove={({ currentTarget, clientX, pointerType }) => {
         if (pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         currentTarget.style.setProperty("--spot", (clientX - currentTarget.getBoundingClientRect().left) + "px");
       }}>
-        <h2>Still <em>thirsty?</em></h2>
+        <h2>
+          <span className="finale-word">Still</span>{" "}
+          <span className="finale-claw" aria-hidden="true" />
+          <em className="finale-word">thirsty?</em>
+        </h2>
         <div className="flex flex-wrap justify-center gap-3">
           <a href="#choose-energy" className="inline-flex min-h-12 items-center bg-monster-green px-4 text-black">Choose energy</a>
           <a href="#top" className="inline-flex min-h-12 items-center border px-4">Back to top ↑</a>

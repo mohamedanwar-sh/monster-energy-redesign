@@ -463,6 +463,20 @@ test("scrolling leaves the film without a second pinned claw", async ({ page }) 
   await expect(page.locator(".claw-transition")).toHaveCount(0);
 });
 
+test("the footer claw reveals progressively as it enters the viewport", async ({ page }) => {
+  await waitForExperience(page);
+  const finale = page.locator(".finale");
+  await finale.evaluate(el => {
+    const offset = innerHeight * 0.775 - el.offsetHeight / 4;
+    scrollBy({ top: el.getBoundingClientRect().top - offset, behavior: "instant" });
+  });
+  await expect.poll(() => page.locator(".finale-claw").evaluate(el => {
+    const clip = getComputedStyle(el).clipPath;
+    const bottom = parseFloat(clip.split(" ")[2]);
+    return bottom > 10 && bottom < 90;
+  })).toBe(true);
+});
+
 test("open by keyboard, reset and change the selected flavor", async ({ page }) => {
   await waitForExperience(page);
   await page.getByRole("button", { name: "Select Pipeline Punch" }).click();
@@ -499,6 +513,21 @@ test.describe("touch reveal", () => {
     await expect(button).toHaveAttribute("data-open", "false");
     await button.tap();
     await expect(button).toHaveAttribute("data-open", "true");
+  });
+
+  test("selected accent carries through reviews and footer without motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await waitForExperience(page);
+    await expect(page.locator(".soda-spray")).toHaveCount(0);
+    await expect(page.locator(".finale-claw")).toHaveCSS("clip-path", "none");
+    for (const name of flavors) {
+      await page.getByRole("button", { name: "Select " + name, exact: true }).tap();
+      const accent = await page.locator(".scene-label").evaluate(el => getComputedStyle(el).color);
+      await expect(page.locator(".flavor-theme .energy-band")).toHaveCSS("background-color", accent);
+      await expect(page.locator(".sec-title")).toHaveCSS("color", accent);
+      await expect(page.locator(".finale em")).toHaveCSS("color", accent);
+      await expect(page.locator('.finale a[href="#top"]')).toHaveCSS("border-top-color", accent);
+    }
   });
 
   test("tap reveals the pick without requiring a hold or motion", async ({ page }) => {

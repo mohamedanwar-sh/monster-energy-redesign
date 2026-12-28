@@ -218,10 +218,10 @@ const TestimonialSection = () => {
               {/* Profile Image + Name - Bottom Left */}
               {card.img && (
                 <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1.5 bg-linear-to-t from-black via-black/75 to-transparent px-1.5 pb-2 md:px-3 md:pb-3 pt-8">
-                  {/* Circular profile image with #88BE00 border ring */}
+                  {/* Circular profile image */}
                   <div 
                     className="size-6 md:size-8 shrink-0 rounded-full overflow-hidden shadow-lg"
-                    style={{ border: "2px solid #88BE00" }}
+                    style={{ border: "2px solid var(--flavor)" }}
                   >
                     <img 
                       src={card.img} 
@@ -290,12 +290,12 @@ const TestimonialSection = () => {
               </svg>
             </button>
 
-            {/* Video title with circular profile image + #88BE00 border */}
+            {/* Video title with circular profile image */}
             <div className="p-4 pr-16 flex items-center gap-3">
               {selectedVideo.img && (
                 <div 
                   className="w-10 h-10 rounded-full overflow-hidden"
-                  style={{ border: "2px solid #88BE00" }}
+                  style={{ border: "2px solid var(--flavor)" }}
                 >
                   <img 
                     src={selectedVideo.img}
