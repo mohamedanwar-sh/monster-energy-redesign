@@ -132,12 +132,14 @@ body::-webkit-scrollbar {
 
   /* ── Hero Section ─────────────────────────────────────────── */
   .hero-container {
+    --shade: 1;
     @apply relative isolate flex min-h-svh items-end overflow-hidden bg-black px-5 pt-24 pb-[7svh] md:px-[6vw];
 
     &::after {
       content: "";
       position: absolute;
       inset: 0;
+      opacity: var(--shade);
       background: linear-gradient(0deg, #000 0%, #000b 25%, transparent 65%);
     }
 
@@ -153,6 +155,54 @@ body::-webkit-scrollbar {
         background: linear-gradient(90deg, #000c, transparent 65%),
                     linear-gradient(0deg, #000b, transparent 55%);
       }
+    }
+  }
+
+  .claw-transition, .claw-curtain, .claw-lineup {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .claw-transition { z-index: 2; }
+  .claw-rim {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: url(/images/monster-claw-mark.webp) center / auto min(74svh, 97vw) no-repeat;
+    filter: drop-shadow(0 0 12px #91ee0088);
+    mix-blend-mode: screen;
+  }
+  .claw-curtain {
+    opacity: 0;
+    background: #010201;
+    mask: linear-gradient(black, black), url(/images/monster-claw-mark.webp) center / auto min(74svh, 97vw) no-repeat;
+    mask-composite: exclude;
+    transform-origin: 50% 45%;
+  }
+  .claw-lineup {
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #273908, #050705 58%, black 80%);
+  }
+  .claw-lineup span {
+    width: min(18vw, 28svh);
+    height: min(54vw, 68svh);
+    background: center / contain no-repeat;
+    rotate: calc(var(--slot) * 7deg);
+    translate: 0 calc(var(--depth) * 6%);
+    scale: calc(1 - var(--depth) * .11);
+    filter: drop-shadow(0 0 1.6vw color-mix(in srgb, var(--tint) 44%, transparent));
+  }
+
+  @media (orientation: portrait) {
+    .claw-lineup span {
+      flex: none;
+      width: 24vw;
+      margin: 0 -2.8vw;
+      z-index: calc(3 - var(--depth));
     }
   }
 
