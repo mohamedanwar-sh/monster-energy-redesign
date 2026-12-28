@@ -590,3 +590,22 @@ test("offscreen reviews wait for scroll and the hero resumes in place", async ({
   await expect(hero).toHaveJSProperty("paused", false);
   await expect.poll(() => hero.evaluate(video => video.currentTime)).toBeGreaterThan(position);
 });
+
+test("the reel gets priority and a stalled clip cannot block the hero", async ({ page }) => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**/videos/claw-motion.mp4", async route => {
+    await pending;
+    await route.abort();
+  });
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".intro-reel")).toBeAttached();
+    await expect(page.locator(".hero-video")).not.toHaveAttribute("src");
+    await expect(page.getByRole("button", { name: /skip intro/i })).toBeVisible();
+    await expect(page.locator(".preloader")).toHaveCount(0);
+    await expect(page.locator(".hero-video")).toHaveJSProperty("paused", false);
+  } finally {
+    release();
+  }
+});
