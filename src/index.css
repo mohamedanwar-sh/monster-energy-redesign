@@ -225,9 +225,7 @@ body::-webkit-scrollbar {
   }
   .msg-wrapper {
     @apply grid justify-items-center gap-6;
-    h2 { display: grid; place-items: center; }
-    h2 > span { grid-area: 1 / 1; }
-    .story-beat { visibility: hidden; font-size: .85em; }
+    p { @apply text-sm font-bold tracking-[.24em]; }
     a { @apply inline-flex items-center border bg-black px-5 text-sm; }
   }
   .finale {

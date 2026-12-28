@@ -3,7 +3,7 @@ import { useGSAP } from "@gsap/react";
 import { useMediaQuery } from "react-responsive";
 import gsap from "gsap";
 import { motion } from "../utils/motion";
-import { introShots, introFilms, motionPreview } from "../constants";
+import { introShots, introFilms, useIntroReel } from "../constants";
 
 export default function Preloader({ isReady, onExitStart, onComplete }) {
   const root = useRef(null);
@@ -23,7 +23,7 @@ export default function Preloader({ isReady, onExitStart, onComplete }) {
     const tl = gsap.timeline({ defaults: { ease: motion.ease.entrance } });
     timeline.current = tl;
     tl.from(".intro-title span", { yPercent: 115, duration: 0.36 }, 0);
-    if (motionPreview) {
+    if (useIntroReel) {
       tl.from(".intro-reel", { clipPath: "inset(0 0 100% 0)", duration: 0.42 }, 0);
     } else {
       tl.from(".intro-cut", {
@@ -69,7 +69,7 @@ export default function Preloader({ isReady, onExitStart, onComplete }) {
       <div className="intro-brand" aria-hidden="true">Monster <b>Energy</b></div>
       {!reduced && (
         <div className="intro-frames" aria-hidden="true">
-          {motionPreview ? (
+          {useIntroReel ? (
             <video className="intro-reel" src="/videos/claw-motion.mp4" autoPlay muted playsInline loop />
           ) : introShots.map((src, i) => (
             <div key={src} className="intro-cut">

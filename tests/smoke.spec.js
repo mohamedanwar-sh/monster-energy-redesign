@@ -418,9 +418,10 @@ test.describe("homepage smoke", () => {
           const name = await card.locator("h3").boundingBox();
           expect(can.y + can.height).toBeLessThan(name.y);
         }
-        const [band, last] = await page.locator(".msg-wrapper > *").evaluateAll(
+        const [first, band, last] = await page.locator(".msg-wrapper > *").evaluateAll(
           (nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()),
         );
+        expect(first.bottom).toBeLessThan(band.top);
         expect(band.bottom).toBeLessThan(last.top);
         expect(band.left).toBeGreaterThanOrEqual(0);
         expect(band.right).toBeLessThanOrEqual(width);
@@ -440,18 +441,6 @@ test.describe("homepage smoke", () => {
       });
     });
   }
-});
-
-test("two short beats give way to the final headline without pinning", async ({ page }) => {
-  await waitForExperience(page);
-  await page.locator("#about").evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  const beats = page.locator(".story-beat");
-  await expect(beats.first()).toBeVisible();
-  await expect(beats.last()).toBeVisible();
-  await expect(beats.first()).toBeHidden();
-  await expect(page.locator(".story-end")).toHaveCSS("opacity", "1");
-  await expect(beats.last()).toBeHidden();
-  await expect(page.locator(".message-next-link")).toBeInViewport();
 });
 
 test("the short brand message leads straight to flavors", async ({ page }) => {
@@ -510,8 +499,7 @@ test.describe("touch reveal", () => {
   test("tap reveals the pick without requiring a hold or motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForExperience(page);
-    await expect(page.locator(".story-end")).toBeVisible();
-    await expect(page.locator(".story-beat:visible")).toHaveCount(0);
+    await expect(page.locator("#about h2")).toBeVisible();
     for (const name of flavors) {
       await page.getByRole("button", { name: "Select " + name, exact: true }).tap();
       await page.locator(".choose-energy-next").tap();
@@ -526,13 +514,13 @@ test.describe("touch reveal", () => {
 test("the intro can be skipped while a critical image is pending", async ({ page }) => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
-  await page.route("**/images/world/JBGijv3hMYM.webp", async route => {
+  await page.route("**/images/texture.webp", async route => {
     await gate;
     await route.continue();
   });
   try {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".intro-cut")).toHaveCount(3);
+    await expect(page.locator(".intro-reel")).toHaveAttribute("src", "/videos/claw-motion.mp4");
     await expect(page.getByTestId("app-shell")).toHaveJSProperty("inert", true);
     await page.getByRole("button", { name: /Skip intro/i }).press("Enter");
     await expect(page.locator(".preloader")).toHaveCount(0);
@@ -546,7 +534,7 @@ test("the intro can be skipped while a critical image is pending", async ({ page
 test("reduced motion bypasses the intro shots and keeps the film paused", async ({ page }) => {
   const shots = [];
   page.on("request", request => {
-    if (request.url().includes("/images/world/")) shots.push(request.url());
+    if (request.url().includes("/images/world/") || request.url().endsWith("/videos/claw-motion.mp4")) shots.push(request.url());
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await waitForExperience(page);
@@ -572,8 +560,8 @@ test("product journey has working links and returns to the film", async ({ page 
   await expect(page.locator("#top")).toBeFocused();
 });
 
-test("silent motion preview opens directly onto the playing hero", async ({ page }) => {
-  await page.goto("/?motion=1", { waitUntil: "domcontentloaded" });
+test("the default silent claw reel opens directly onto the playing hero", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const intro = page.locator(".intro-reel");
   await expect(intro).toHaveJSProperty("muted", true);
   await expect.poll(() => intro.evaluate(v => v.currentTime)).toBeGreaterThan(0);

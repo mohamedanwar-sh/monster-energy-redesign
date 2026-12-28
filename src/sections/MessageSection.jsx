@@ -26,20 +26,6 @@ export default function MessageSection() {
         scrollTrigger: { trigger, start: "top bottom", end: "center center", scrub: 0.35 },
       });
 
-      // Play once without pinning the page or delaying the link.
-      const words = gsap.timeline({
-        scrollTrigger: { trigger, start: "center 80%", once: true },
-        defaults: { ease: "power2.out" },
-      });
-      words.set(".story-end", { autoAlpha: 0 }, 0);
-      trigger.querySelectorAll(".story-beat").forEach(beat => {
-        words.fromTo(beat, { autoAlpha: 0, yPercent: 18 },
-          { autoAlpha: 1, yPercent: 0, duration: 0.24, immediateRender: false })
-          .to(beat, { autoAlpha: 0, yPercent: -16, duration: 0.18 }, "+=0.62");
-      });
-      words.fromTo(".story-end", { autoAlpha: 0, yPercent: 12 },
-        { autoAlpha: 1, yPercent: 0, duration: 0.38 });
-
       // Stagger the strands, keeping the heading and link in place.
       const pulse = gsap.timeline({
         scrollTrigger: { trigger, start: "top 88%", toggleActions: "restart pause restart pause" },
@@ -47,7 +33,8 @@ export default function MessageSection() {
       pulse.from(".wave-field path", {
         y: i => 80 * Math.sin(i / 9), scaleY: 0.55, svgOrigin: "800 300",
         duration: 0.85, stagger: 0.018, repeat: 3, yoyo: true, ease: "sine.inOut",
-      }).to(".wave-field path", { y: 0, scaleY: 1, duration: 0.4 }, ">");
+      }).to(".wave-field path", { y: 0, scaleY: 1, duration: 0.4 }, ">")
+        .from("h2 em", { yPercent: 24, opacity: 0.4, duration: 0.6 }, 0.14);
     });
     return () => media.revert();
   }, { scope: root });
@@ -58,11 +45,8 @@ export default function MessageSection() {
         {waves.map(d => <path key={d} d={d} />)}
       </svg>
       <div className="msg-wrapper">
-        <h2>
-          <span className="story-beat" aria-hidden="true">It starts <em>with a sip.</em></span>
-          <span className="story-beat" aria-hidden="true">Then something <em>changes.</em></span>
-          <span className="story-end">You feel it <em>building.</em></span>
-        </h2>
+        <p>It starts with a sip.</p>
+        <h2>You feel it <em>building.</em></h2>
         <a href="#flavors" className="message-next-link">Explore the lineup ↓</a>
       </div>
     </section>
