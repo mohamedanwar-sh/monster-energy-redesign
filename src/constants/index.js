@@ -143,5 +143,6 @@ export const introMix = hasCoverMix ? requestedMix : "AAA";
 export const cover = film => "/images/world/" + film.id + ".webp";
 export const introFilms = worlds.map(({ films }, i) => films[introMix[i] === "B" ? 1 : 0]);
 // Only explicit cover selections use stills. The homepage opens with the silent drift reel.
-export const useIntroReel = !hasCoverMix;
-export const introShots = useIntroReel ? [] : introFilms.map(cover);
+export const gridIntro = document.documentElement.dataset.intro === "grid";
+export const useIntroReel = !gridIntro && !hasCoverMix;
+export const introShots = gridIntro ? ["/images/" + flavorlists[0].drink] : useIntroReel ? [] : introFilms.map(cover);

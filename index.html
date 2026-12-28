@@ -35,6 +35,11 @@
   </head>
   <body>
     <!-- The intro stays mounted while React adds playback and controls. -->
+    <script>
+      if (new URLSearchParams(location.search).get("intro") === "grid") {
+        document.documentElement.dataset.intro = "grid";
+      }
+    </script>
     <aside id="intro" class="preloader" aria-label="Monster Energy intro">
       <div class="intro-backdrop" aria-hidden="true"></div>
       <div class="intro-veil" aria-hidden="true"></div>

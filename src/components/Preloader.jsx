@@ -4,7 +4,23 @@ import { useGSAP } from "@gsap/react";
 import { useMediaQuery } from "react-responsive";
 import gsap from "gsap";
 import { motion } from "../utils/motion";
-import { introShots, introFilms, useIntroReel } from "../constants";
+import { gridIntro, introShots, introFilms, useIntroReel } from "../constants";
+
+function StartingGrid() {
+  return (
+    <div className="race-stage" aria-hidden="true">
+      <div className="race-dial" />
+      <div className="race-count">
+        <span>0</span>
+        <img src={introShots[0]} alt="" fetchPriority="high" />
+        <div className="race-reel">
+          {[3, 2, 1].map(n => <span key={n}>{n}</span>)}
+        </div>
+      </div>
+      <div className="race-lights"><i /><i /><i /></div>
+    </div>
+  );
+}
 
 export default function Preloader({ isReady, onReelReady, onExitStart, onComplete }) {
   const root = document.getElementById("intro");
@@ -23,6 +39,15 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
     if (reduced) return;
     const tl = gsap.timeline({ defaults: { ease: motion.ease.entrance } });
     timeline.current = tl;
+    if (gridIntro) {
+      tl.from(".race-count img", { scale: 1.5, opacity: 0, duration: 0.32 }, 0)
+        .fromTo(".race-count img", { rotation: -10 }, { rotation: 5, duration: 1.55, ease: "none" }, 0)
+        .from(".race-dial", { rotation: -110, opacity: 0, duration: 1.55 }, 0)
+        .to(".race-lights i", { backgroundColor: "#adfa11", duration: 0.1, stagger: 0.5 }, 0.08)
+        .to(".race-reel span", { yPercent: -100, duration: 0.22 }, 0.48)
+        .to(".race-reel span", { yPercent: -200, duration: 0.22 }, 0.98);
+      return;
+    }
     const reel = root.querySelector(".intro-reel");
     let timer;
     const start = () => {
@@ -69,6 +94,16 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
     // Append the exit only when assets settle. Slow loads hold on the finished title.
     const tl = timeline.current;
     const end = tl.duration();
+    if (gridIntro) {
+      tl.call(onExitStart, [], end)
+        .to(".race-count img", { scale: 1.45, rotation: -6, duration: 0.5, ease: "power3.in" }, end)
+        .fromTo(root, { clipPath: "polygon(0 0, 120% 0, 100% 100%, 0 100%)" }, {
+          clipPath: "polygon(0 0, 0 0, -20% 100%, 0 100%)",
+          duration: 0.56, ease: "power3.inOut", onComplete,
+        }, end + 0.14);
+      tl.play();
+      return;
+    }
     // The transparent center exposes the live hero itself, so playback never restarts.
     tl.to(".intro-type, .intro-controls, .intro-brand, .intro-light", {
       opacity: 0, y: 12, duration: 0.24,
@@ -85,24 +120,26 @@ export default function Preloader({ isReady, onReelReady, onExitStart, onComplet
   if (reduced) return null;
   return createPortal(
     <>
-      {createPortal(
-        <>
-          {useIntroReel ? (
-            <video className="intro-reel" src="/videos/claw-motion.mp4" muted playsInline loop />
-          ) : introShots.map((src, i) => (
-            <div key={src} className="intro-cut">
-              <img src={src} style={{ objectPosition: introFilms[i].focus }} alt="" fetchPriority="high" />
-            </div>
-          ))}
-          <div className="intro-claw" />
-        </>,
-        root.querySelector(".intro-frames"),
-      )}
-      <div className="intro-type" aria-hidden="true">
-        <div className="intro-title"><span>Unleash</span></div>
-        <div className="intro-impact">The Beast<span>.</span></div>
-        <div className="intro-strike" />
-      </div>
+      {gridIntro ? <StartingGrid /> : <>
+        {createPortal(
+          <>
+            {useIntroReel ? (
+              <video className="intro-reel" src="/videos/claw-motion.mp4" muted playsInline loop />
+            ) : introShots.map((src, i) => (
+              <div key={src} className="intro-cut">
+                <img src={src} style={{ objectPosition: introFilms[i].focus }} alt="" fetchPriority="high" />
+              </div>
+            ))}
+            <div className="intro-claw" />
+          </>,
+          root.querySelector(".intro-frames"),
+        )}
+        <div className="intro-type" aria-hidden="true">
+          <div className="intro-title"><span>Unleash</span></div>
+          <div className="intro-impact">The Beast<span>.</span></div>
+          <div className="intro-strike" />
+        </div>
+      </>}
       <div className="intro-controls">
         <span role="status">{isReady ? "Ready" : "Loading"}</span>
         <button type="button" onClick={onComplete}>Skip intro ↗</button>

@@ -31,6 +31,20 @@ test.describe("homepage smoke", () => {
     expect(browserErrors ?? []).toEqual([]);
   });
 
+  test("grid countdown hands off to the drift and respects reduced motion", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/?intro=grid");
+    await expect(page.locator(".race-count img")).toBeVisible();
+    await expect(page.locator(".intro-reel")).toHaveCount(0);
+    await expect(page.locator("#intro")).toHaveCount(0);
+    await expect(page.locator(".hero-video")).toHaveJSProperty("paused", false);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(page.getByTestId("app-shell")).toBeVisible();
+    await expect(page.locator(".race-count")).toHaveCount(0);
+    await expect(page.locator(".hero-video")).toHaveJSProperty("paused", true);
+  });
+
   test("homepage loads and hero section renders", async ({ page }) => {
     await waitForExperience(page);
 
